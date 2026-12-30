@@ -30,7 +30,7 @@ a `@details`.
 - Keep the page or the figure of the book in the comment of each rule of
   the machine; a comment without its source cannot be verified.
 - Check each such comment against the scan, not against
-  `maintenance/docs/munteanu.txt`.
+  `maintenance/docs/Programarea-limbaje-asamblare-ASSIRIS_1976.txt`.
 - Keep the instruction names and the flag names as in the book.
 - Say explicitly when a behaviour is an assumption, and refer to its name
   in `include/felix/assumptions.h`.

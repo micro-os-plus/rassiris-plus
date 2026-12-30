@@ -47,9 +47,10 @@ The only description of the machine is the book on ASSIRIS from 1976, in
 
 - `Programarea-limbaje-asamblare-ASSIRIS_1976.pdf`: the scan. **The scan
   is the authority**;
-- `munteanu.txt`: the text recognised from it. Use it to search, but do
-  not take a table, a formula, or a bit pattern from it; the
-  recognition damaged most of them. Check them in the scan.
+- `Programarea-limbaje-asamblare-ASSIRIS_1976.txt`: the text recognised
+  from it. Use it to search, but do not take a table, a formula, or a bit
+  pattern from it; the recognition damaged most of them. Check them in the
+  scan.
 
 Rules:
 

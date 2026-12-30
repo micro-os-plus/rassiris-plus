@@ -22,7 +22,8 @@ easy to get wrong", and "Tests").
 2. Read, in this folder, `references/checks.md`, before writing the
    checks.
 3. Open the pages of the **scan** that describe what is tested. The
-   recognised text, `maintenance/docs/munteanu.txt`, is
+   recognised text,
+   `maintenance/docs/Programarea-limbaje-asamblare-ASSIRIS_1976.txt`, is
    only for searching.
 
 µTest++ is installed by `xpm install` in

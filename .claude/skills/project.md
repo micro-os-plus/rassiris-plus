@@ -71,9 +71,9 @@ evidence for the latter is a page of the book.
   an update of µTest++ with `xpm install`, commit its files together with
   the new version in `package.json`.
 
-The book (`maintenance/docs/munteanu.txt` and the PDF in the same folder)
-is part of the project, by the decision of the user; commit it like the
-other files, but do not modify it.
+The book (`maintenance/docs/Programarea-limbaje-asamblare-ASSIRIS_1976.txt`
+and the PDF with the same name) is part of the project, by the decision of
+the user; commit it like the other files, but do not modify it.
 
 ## Review Documents
 

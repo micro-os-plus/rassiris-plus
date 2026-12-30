@@ -7,7 +7,8 @@ They extend `SKILL.md`, and take precedence where they differ. Read
 ## Scope
 
 The default scope is `include/`, `src/`, `tests/`, `tools/`, and the
-`Makefile`. Do not review `maintenance/docs/munteanu.txt`,
+`Makefile`. Do not review
+`maintenance/docs/Programarea-limbaje-asamblare-ASSIRIS_1976.txt`,
 `tests/deprecated/`, `xpacks/`, and `build/`.
 
 If the files in scope are not yet committed, say so in the header of the

@@ -5,7 +5,8 @@ project. They extend `SKILL.md`, and take precedence where they differ.
 
 ## Scope
 
-The whole project, except `maintenance/docs/munteanu.txt`, the PDF,
+The whole project, except the book
+(`maintenance/docs/Programarea-limbaje-asamblare-ASSIRIS_1976.txt` and `.pdf`),
 `tests/deprecated/`, `xpacks/`, `node_modules/`, and `build/`. The
 `tests/package.json`, the platforms, the CMake files, the launchers, the
 website, and the workflows mentioned by `SKILL.md` do not exist here;

@@ -46,7 +46,7 @@ There are two files in this folder:
 
 | File                                            | Used for              |
 | ----------------------------------------------- | --------------------- |
-| `munteanu.txt`                                  | searching             |
+| `Programarea-limbaje-asamblare-ASSIRIS_1976.txt` | searching            |
 | `Programarea-limbaje-asamblare-ASSIRIS_1976.pdf` | all the actual facts |
 
 The work was done in this order:
