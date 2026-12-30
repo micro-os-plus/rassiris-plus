@@ -1,0 +1,1107 @@
+=== p051-simulate-pack
+p. 51, fig. 1.6: the source program of the programming form, a subroutine
+that does the same as PACK,0 *8. The comments of the form are cut off in
+the scan. Its line 7 prints SD1,0, but the comment says that it loads a
+character: it is LD1,0. The call, the number, and its place are chosen.
+---
+.reg 1 00000005 the length of the zoned number
+.reg 2 04001800 the length of the result, and the address of the number
+.reg 3 00001808 the address of the result
+.at 1800
+data ZONED F1F2F3F4F5 TEXT '12345'
+.at 1808
+data RESULT FFFFFFFF DATA,4,4 -1
+
+.at 1000
+MAIN   BAL,8  SPPACK
+       BRU    LAST
+SPPACK ST8,2  4*10       R10 and R11 = R2 and R3
+       SRL4,2 24         the length of the result
+       BNZ    LENGTH
+       LD4I,2 16         0 means 16
+LENGTH SB4I,1 1
+       LD1,0  10.0,1     the last character
+       ST1,0  1          the same, in the next byte of R0
+CICLU1 SLC2,0 4          the digits in their places
+CICLU2 SB4I,2 1
+       BLZ    *32        return, with the address in R8
+       ST1,0  11.0,2     store two digits
+       LD1I,0 0
+       SB4I,1 1
+       BLZ    CICLU2     no more digits: store zeros
+       LD1,0  10.0,1
+       SRL2,0 4          remove the zone
+       LD1I,0 X'F0'
+       SB4I,1 1
+       BLZ    CICLU1     no more digits: the last is 0
+       LD1,0  10.0,1
+       BRU    CICLU1
+LAST   LD4,4  RESULT
+;= R4=0012345F
+
+=== p101-ld1-register
+p. 101: a register as operand. The address 7 is the last byte of R1, and
+it is loaded in the first byte of the same register.
+The book gives no values; those below are chosen.
+---
+.reg 1 11223344
+
+.at 1000
+       LD1,1  7   | 00NN R1[0:1]=44
+;= R1=44223344
+
+=== p104-ld1-register
+p. 104: the address 21 is the second byte of R5, better written as 4*5+1.
+The book gives no values; those below are chosen.
+---
+.reg 4 00000000
+.reg 5 A1B2C3D4
+
+.at 1000
+       LD1,4  21      | 01NN R4[0:1]=B2
+       LD1,4  4*5+1   | 01NN R4[0:1]=B2
+;= R4=B2000000
+
+=== p107-addressing
+p. 107, fig. 3.9 and 3.10: the instruction word of an instruction with an
+indirect address, a base, and an index. The book gives the word, 978A004C,
+where D is 4C; the values are chosen.
+The indirect word is at (R9) + 4C = 184C, and the operand at 1860 + (R7).
+---
+.reg 7 00000004
+.reg 9 00001800
+.at 184C
+data - 00001860 the address
+.at 1864
+data - 12345678 the operand
+
+.at 1000
+       LD4,0  *9.X'4C',7   | 00NN R0=12345678
+;= R0=12345678
+
+=== p109-flags-addition
+p. 109 and 110: the flags after the addition of 1000...0 and 1000...0.
+The carries r0 = 1 and r1 = 0 are different, so D = 1; the result is 0,
+Z = 1; S = 0 xor D = 1; and C = r0 = 1.
+The overflow is masked (DB=1), to reach the end.
+---
+.opt DB=1
+.at 1800
+data A 8000 DATA,2,2 X'8000'
+
+.at 1000
+       LD2I,0 X'8000'   | NNNN R0[0:2]=8000
+       ADH2,0 A         | 1111 R0[0:2]=0000
+;= R0=0000....
+
+=== p110-flags-subtraction
+p. 110: the flags after the subtraction 07F2 - 40FF.
+---
+.reg 0 07F20000
+.at 1800
+data A 40FF DATA,2,2 X'40FF'
+
+.at 1000
+       SBH2,0 A         | 0101 R0[0:2]=C6F3
+;= R0=C6F3....
+
+=== p112-ld1
+p. 112: the illustration of LD1. In the book the drawings of the register
+before and after the instruction are exchanged.
+---
+.reg 0 00000000
+.at 1800
+data A B6 DATA,1 X'B6'
+
+.at 1000
+       LD1,0  A         | 01NN R0[0:1]=B6
+;= R0=B6......
+
+=== p113-ldh2
+p. 113: the illustration of LDH2.
+---
+.reg 0 00000000
+.at 1800
+data A E265 DATA,2,2 X'E265'
+
+.at 1000
+       LDH2,0 A         | 01NN R0[0:2]=E265
+;= R0=E265....
+
+=== p113-ld4
+p. 113: the illustration of LD4.
+---
+.reg 0 00000000
+.at 1800
+data A 0B6F01DB DATA,4,4 X'0B6F01DB'
+
+.at 1000
+       LD4,0  A         | 00NN R0=0B6F01DB
+;= R0=0B6F01DB
+
+=== p114-ldl2
+p. 114: the illustration of LDL2. The left half of the register is set to
+0, so the flag S is always 0.
+---
+.reg 0 00000000
+.at 1800
+data A CF23 DATA,2,2 X'CF23'
+
+.at 1000
+       LDL2,0 A         | 00NN R0=0000CF23
+;= R0=0000CF23
+
+=== p116-ld1i
+p. 116: the example of LD1I.
+---
+
+.at 1000
+       LD1I,2 X'1E'     | NNNN R2[0:1]=1E
+;= R2=1E......
+
+=== p116-ld2i
+p. 116: the example of LD2I.
+---
+
+.at 1000
+       LD2I,0 4         | NNNN R0[0:2]=0004
+;= R0=0004....
+
+=== p117-ld4i
+p. 117: the example of LD4I.
+---
+
+.at 1000
+       LD4I,10 X'FF'    | NNNN R10=000000FF
+;= R10=000000FF
+
+=== p118-ldc2
+p. 118: the illustration of LDC2, the two's complement of a halfword.
+---
+.at 1800
+data A 1BC8 DATA,2,2 X'1BC8'
+
+.at 1000
+       LDC2,0 A         | 0101 R0[0:2]=E438
+;= R0=E438....
+
+=== p119-ldc4
+p. 119: the illustration of LDC4, the two's complement of a word.
+The flags are from fig. 3.13, for a result greater than 0.
+---
+.at 1800
+data A CD6D0230 DATA,4,4 X'CD6D0230'
+
+.at 1000
+       LDC4,0 A         | 0001 R0=3292FDD0
+;= R0=3292FDD0
+
+=== p120-lds2
+p. 120 and 121: the illustration of LDS2. Only the bits selected by the
+mask in R1 are loaded.
+---
+.reg 0 27480000
+.reg 1 1D3D0000 the mask
+.at 1800
+data A 9675 DATA,2,2 X'9675'
+
+.at 1000
+       LDS2,0 A         | 00NN R0[0:2]=3675
+;= R0=3675....
+
+=== p122-st1
+p. 122: the illustration of ST1.
+---
+.reg 0 8E000000
+.at 1800
+data A 00 RES,1 1
+
+.at 1000
+       ST1,0  A         | NNNN A=8E
+;= A=8E
+
+=== p123-sth2
+p. 123: the illustration of STH2.
+---
+.reg 0 B60B0000
+.at 1800
+data A 0000 RES,2 1
+
+.at 1000
+       STH2,0 A         | NNNN A=B60B
+;= A=B60B
+
+=== p125-sts2
+p. 125: the illustration of STS2. Only the bits selected by the mask in R1
+are stored.
+---
+.reg 0 36DE0000
+.reg 1 97630000 the mask
+.at 1800
+data A AE2D DATA,2,2 X'AE2D'
+
+.at 1000
+       STS2,0 A         | NNNN A=3E4E
+;= A=3E4E
+
+=== p125-example-1
+p. 125 and 126, example 1: loads and stores.
+In the last line but two, the address is A5+(R1) = A1-10+10 = A1. The
+book prints A1:000FFFFFF there, with a digit too many.
+L(10) is a word for LD4, but a halfword for LDH2.
+---
+.at 1800
+data A1 FFFFFFFF DATA,4,4 -1
+data A2 0000000A DATA,4,4 10
+data A3 000000BB DATA,4,4 X'BB'
+data A4 00000000 RES,4 1
+data A5 000017F6 DATA,4,4 A1-10
+.at 1818
+data L(10) 0000000A L(10), as a word
+data L(10H) 000A L(10), as a halfword
+
+.at 1000
+       LD4I,12 A1        | NNNN R12=A1
+       LD4,0  A1         | 01NN R0=FFFFFFFF
+       LDH2,0 A2         | 10NN R0[0:2]=0000
+       LD4I,0 -1,0       | NNNN R0=0001FFFE
+       LDL2,0 A3+2       | 00NN R0=000000BB
+       LD2I,0 X'FF'      | NNNN R0[0:2]=00FF
+       LD4,1  12.4       | 00NN R1=0000000A
+       ST4,0  A4         | NNNN A4=00FF00BB
+       STH2,0 12.8       | NNNN A3=00FF
+       STH2,0 8,12       | NNNN A3=00FF
+       ST1,0  *12.16,1   | NNNN A1=00
+       LD4,7  L(10)      | 00NN R7=0000000A
+       LDH2,7 L(10H)     | 00NN R7[0:2]=000A
+;= R0=00FF00BB
+;= R7=000A000A
+
+=== p126-save-registers
+p. 126: a subprogram that saves R0 to R8 at its beginning, and restores
+them at its end. The call, the return, and the instruction that changes
+R1 are not in the book.
+---
+.reg 0 00000A00
+.reg 1 00000A01
+.reg 8 00000A08
+.at 1800
+data REG08 000000000000000000000000000000000000000000000000000000000000000000000000 RES,4 9
+
+.at 1000
+SPRG   STM,8  REG08
+       LD4I,1 0          the body of the subprogram
+       LDM,8  REG08
+       BRU    0,9        return
+MAIN   BAL,9  SPRG
+;= R0=00000A00
+;= R1=00000A01
+;= R8=00000A08
+
+=== p126-example-2
+p. 126, example 2: LAS, the selective instructions, and the complements.
+For the last instruction the book prints R2:0064, but the complement of
+8000 is 8000, and the printed flags, 0011, agree with this.
+As the mask DB is 0, "the last instruction causes a trap" (p. 127).
+---
+.at 1800
+data A1 00000064 DATA,4,4 100
+data A2 FFF0 DATA,2,2 X'FFF0'
+data A3 0000 DATA,2 0
+data A4 00000064 DATA,4,4 100
+
+.at 1000
+       LAS,2  A1         | 00NN R2=00000064 A1=80000064
+       LAS,2  A1         | 01NN R2=80000064 A1=80000064
+       LD2I,0 X'8003'    | NNNN R0[0:2]=8003
+       LD2I,1 X'7012'    | NNNN R1[0:2]=7012
+       LDS2,0 A2         | 01NN R0[0:2]=F011
+       LD2I,1 X'AFFF'    | NNNN R1[0:2]=AFFF
+       STS2,0 A3         | NNNN A3=A011
+       LDC4,0 A4         | 0101 R0=FFFFFF9C
+       LDC2,0 A4         | 1000 R0[0:2]=0000
+       LDC2,2 4*2        | 0011 R2[0:2]=8000
+;= STOP binary overflow
+;= R0=0000FF9C
+
+=== p127-example-3
+p. 127, example 3: the access to the fields of the general information
+zone (ZIG), with a base register. R15 has the address of the table of the
+segments, whose first word is the address of the zone.
+The contents of the zone are chosen; the book gives only the offsets.
+---
+.reg 15 00001800
+.at 1800
+data TABS 00001840 the address of the zone
+.at 1840
+data ZIG 000000000000000000000000000000000000 RES,1 18
+data - 04 +18, the return code
+data - 2A +19, the key
+data - F1F9F7F6 +20, the date
+
+.at 1000
+       LD4,9  15.0       | 00NN R9=ZIG
+       LD1,0  9.18       | 00NN R0[0:1]=04
+       LD1,0  9.19       | 00NN R0[0:1]=2A
+       LD4I,2 9.20       | NNNN R2=00001854
+
+=== p127-example-4
+p. 127, example 4: a subprogram with two entries. UNU sets the bits 0, 1,
+and 15 of the halfword ALFA, and ZERO clears them; the other bits do not
+change. The calls and the return are not in the book.
+ALFA is initially 4A5A here, and not 0, to show the unchanged bits.
+---
+.at 1800
+data ALFA 4A5A DATA,2,2 X'4A5A'
+
+.at 1000
+UNU    LD2I,0 -1         | NNNN R0[0:2]=FFFF
+       BRU    A
+ZERO   LD2I,0 0          | NNNN R0[0:2]=0000
+A      LD2I,1 X'C001'    | NNNN R1[0:2]=C001
+       STS2,0 ALFA       | NNNN ALFA=CA5B
+       BRU    0,9        return
+MAIN   BAL,9  UNU
+       BAL,9  ZERO
+;= ALFA=0A5A
+
+=== p129-adh2
+p. 129: the illustration of ADH2.
+---
+.reg 0 2F6F0000
+.at 1800
+data A 0D19 DATA,2,2 X'0D19'
+
+.at 1000
+       ADH2,0 A         | 0000 R0[0:2]=3C88
+;= R0=3C88....
+
+=== p130-adl2
+p. 130: the illustration of ADL2.
+---
+.reg 0 0BAF9D1D
+.at 1800
+data A C658 DATA,2,2 X'C658'
+
+.at 1000
+       ADL2,0 A         | 0000 R0=0BB06375
+;= R0=0BB06375
+
+=== p131-ad4i
+p. 131: the illustration of AD4I. The 24 bits of the operand, 6DC069, are
+made here with a base register.
+---
+.reg 0 0D3B1AF7
+.reg 9 006D0000
+
+.at 1000
+       AD4I,0 9.X'C069' | 0000 R0=0DA8DB60
+;= R0=0DA8DB60
+
+=== p133-ic2
+p. 133: the illustration of IC2, with an increment of 11.
+---
+.at 1800
+data A 96BC DATA,2,2 X'96BC'
+
+.at 1000
+       IC2,11 A         | 0100 A=96C7
+;= A=96C7
+
+=== p135-sbh2
+p. 135: the illustration of SBH2.
+The book prints 0010100010001110, 288E, but 67AC - 3F9E is 280E: one bit
+is wrong.
+---
+.reg 0 67AC0000
+.at 1800
+data A 3F9E DATA,2,2 X'3F9E'
+
+.at 1000
+       SBH2,0 A         | 0000 R0[0:2]=280E
+;= R0=280E....
+
+=== p136-sb4i
+p. 136: the illustration of SB4I. The 24 bits of the operand, B041F2, are
+made here with a base register.
+---
+.reg 0 7FA45B4F
+.reg 9 00B00000
+
+.at 1000
+       SB4I,0 9.X'41F2' | 0000 R0=7EF4195D
+;= R0=7EF4195D
+
+=== p138-mp2
+p. 138: the illustration of MP2, the product of two fractions.
+---
+.reg 0 05240000
+.at 1800
+data A 0333 DATA,2,2 X'0333'
+
+.at 1000
+       MP2,0  A         | 000N R0=0020E458
+;= R0=0020E458
+
+=== p140-mpu2
+p. 140: the illustration of MPU2, with the operands used for MP2.
+---
+.reg 0 05240000
+.at 1800
+data A 0333 DATA,2,2 X'0333'
+
+.at 1000
+       MPU2,0 A         | 0NNN R0=0010722C
+;= R0=0010722C
+
+=== p145-cp1
+p. 145: the two illustrations of CP1.
+---
+.reg 0 B5000000
+.reg 1 9B000000
+.at 1800
+data A B5 DATA,1 X'B5'
+data B DA DATA,1 X'DA'
+
+.at 1000
+       CP1,0  A         | 1NN0
+       CP1,1  B         | 0NN1
+
+=== p146-cp2
+p. 146: the illustration of CP2.
+The book prints the flags 0001. The difference, 13557 + 29929 = 43486,
+does not fit in a halfword, and p. 145 says that D is then set, without a
+trap; so the flags are 0011.
+---
+.reg 0 34F50000
+.at 1800
+data A 8B17 DATA,2,2 X'8B17'
+
+.at 1000
+       CP2,0  A         | 0011
+
+=== p146-cp4
+p. 146: the illustration of CP4. The first number is the larger one, both
+with and without a sign, so S = 0 and C = 0.
+---
+.reg 0 CDBED813
+.at 1800
+data A 8DE573D0 DATA,4,4 X'8DE573D0'
+
+.at 1000
+       CP4,0  A         | 0000
+
+=== p148-cp1i
+p. 148: the illustration of CP1I.
+---
+.reg 0 35000000
+
+.at 1000
+       CP1I,0 X'A1'     | 0NN1
+
+=== p148-example-1
+p. 148, example 1: additions and increments. R14 is 0, so 14.A5 is A5.
+---
+.at 1800
+data A1 00001808 DATA,4,4 A3
+data A2 00000000 DATA,4,4 0
+data A3 00000001 DATA,4,4 1
+data A4 00000002 DATA,4,4 2
+data A5 FFFF DATA,2,2 -1
+
+.at 1000
+       LD4,0  A2         | 10NN R0=00000000
+       AD4I,0 6          | 0000 R0=00000006
+       ADH2,0 14.A5      | 0100 R0[0:2]=FFFF
+       AD4,0  *A1        | 0100 R0=FFFF0007
+       ADH2,0 A3+2       | 1001 R0[0:2]=0000
+       ADL2,0 A5         | 0000 R0=00010006
+       LD4I,10 A3        | NNNN R10=A3
+       AD4,0  10.4       | 0000 R0=00010008
+       ADH2,0 8,10       | 1001 R0[0:2]=0000
+       AD4,10 0          | 0000 R10=A5
+       AD4I,0 A3         | 0000 R0=A5
+       IC4,4  A1         | 0000 A1=A4
+       IC2,7  A2         | 0000 A2=0007
+       IC2,1  *0         | 1001 A5=0000
+       IC2,15 10.0       | 0000 A5=000F
+
+=== p148-increment
+p. 148: how to increment a word by more than 15.
+---
+.at 1800
+data A3 00000001 DATA,4,4 1
+
+.at 1000
+       LD4,0  A3         | 00NN R0=00000001
+       AD4I,0 X'BB'      | 0000 R0=000000BC
+       ST4,0  A3         | NNNN A3=000000BC
+
+=== p149-overflow
+p. 149: an addition that sets the flag D. As the mask DB is 0, the last
+instruction causes a trap.
+---
+.at 1800
+data L(X'4000') 4000 L(X'4000')
+
+.at 1000
+       LD2I,4 X'7000'      | NNNN R4[0:2]=7000
+       ADH2,4 L(X'4000')   | 0010 R4[0:2]=B000
+;= STOP binary overflow
+
+=== p149-example-2
+p. 149, example 2: subtractions. The operand of the last instruction is at
+(A2) + (R5) = A2 + 8 = A3 + 4. For LD4I,5 the book prints R5X2 instead of
+X2.
+---
+.at 1800
+data A1 00000004 DATA,4,4 4
+data A2 00001804 DATA,4,4 *
+data A3 00000000FFFF DATA,6 X'FFFF'
+data - 0000 .
+data L(4) 00000004 L(4)
+
+.at 1000
+X1     LD4,1  A1         | 00NN R1=00000004
+       SB4,1  L(4)       | 1000 R1=00000000
+X2     SB4I,1 4          | 0101 R1=FFFFFFFC
+       LD4I,0 5,1        | NNNN R0=00000001
+       SBH2,0 2          | 0101 R0[0:2]=FFFF
+       LD4I,5 X2         | NNNN R5=X2
+       SB4I,5 X1         | 0000 R5=00000008
+       LD4I,11 A1        | NNNN R11=A1
+       SBH2,0 *11.4,5    | 1000 R0[0:2]=0000
+;= R0=00000001
+
+=== p149-example-3
+p. 149 and 150, example 3: comparisons.
+For the last instruction the book prints 0101. It compares 0001 with FFFF,
+which gives 0001; `CP2,3 14` would give 0101, and would use R3, which is
+loaded just before. Both are shown.
+---
+.at 1800
+data A1 0001FFFF DATA,4,8 X'0001FFFF'
+data A2 FFFFFFFF DATA,4,4 -1
+data A3 00000001 DATA,4,4 1
+data A4 04F0700F DATA,4,4 X'04F0700F'
+
+.at 1000
+       LD8,0  A1         | 00NN R0=0001FFFFFFFFFFFF
+       CP4,0  A3         | 0000
+       CP4,0  A2         | 0001
+       CP2,0  A3+2       | 1000
+       CP2,0  A3         | 0000
+       CP2,0  A2         | 0001
+       CP1,0  A3         | 1NN0
+       CP1,0  A2         | 0NN1
+       CP1,1  1          | 0NN0
+       CP1I,1 X'FF'      | 1NN0
+       CP1I,1 100        | 0NN0
+       LD4,3  A4         | 00NN R3=04F0700F
+       CP2,0  2          | 0001
+# not in the book:
+       CP2,3  14         | 0101
+
+=== p150-multiply-halfwords
+p. 150, example 4: the product of two signed integers of 16 bits. MP2
+multiplies fractions, so its result is twice the product; the shift
+corrects it. The numbers are chosen: 123 x -45 = -5535.
+---
+.at 1800
+data OP1 FFD3 the multiplier, -45
+data OP2 007B the multiplicand, 123
+data REZ 00000000 RES,4 1
+
+.at 1000
+       LDH2,0 OP2
+       MP2,0  OP1
+       SRA4,0 1
+       ST4,0  REZ        | NNNN REZ=FFFFEA61
+;= REZ=FFFFEA61
+
+=== p150-multiply-words
+p. 150: the product of two signed integers of 32 bits, on 64 bits.
+The numbers are chosen: 100000 x -30000 = -3000000000.
+---
+.at 1800
+data OP1 FFFF8AD0 the multiplier, -30000
+data OP2 000186A0 the multiplicand, 100000
+data REZ 0000000000000000 RES,8 1
+
+.at 1000
+       LD4,0  OP2
+       MP4,0  OP1
+       SRA8,0 1
+       ST8,0  REZ        | NNNN REZ=FFFFFFFF4D2FA200
+;= REZ=FFFFFFFF4D2FA200
+
+=== p151-divide-halfwords
+p. 151: the quotient and the remainder of two integers of 16 bits.
+The remainder is calculated with DVU2, so it is correct only when the
+dividend is not negative; the book does not mention this.
+The numbers are chosen: 1234 = 12 x 100 + 34.
+---
+.at 1800
+data OP1 0064 the divisor, 100
+data OP2 04D2 the dividend, 1234
+data CIT 0000 the quotient
+data RES 0000 the remainder
+
+.at 1000
+       LDH2,0 OP2
+       SRA4,0 16
+       ST4,0  4          (R1) = (R0)
+       SLA4,0 1
+       DV2,0  OP1
+       STH2,0 CIT        | NNNN CIT=000C
+       DVU2,1 OP1
+       LDH2,0 6          the remainder
+       STH2,0 RES        | NNNN RES=0022
+;= CIT=000C
+;= RES=0022
+
+=== p151-quotient-halfwords
+p. 151: only the quotient of two integers of 16 bits.
+The numbers are chosen: -1234 / 100 = -12.
+---
+.at 1800
+data OP1 0064 the divisor, 100
+data OP2 FB2E the dividend, -1234
+data CIT 0000 the quotient
+
+.at 1000
+       LDH2,0 OP2
+       SRA4,0 16
+       SLA4,0 1
+       DV2,0  OP1
+       STH2,0 CIT        | NNNN CIT=FFF4
+;= CIT=FFF4
+
+=== p151-divide-words
+p. 151 and 152: the quotient and the remainder of two integers of 32 bits.
+The remainder has the sign of the dividend, which the last instructions
+put in its place, unless it is 0.
+The numbers are chosen: -123456789 = -123456 x 1000 + (-789).
+---
+.at 1800
+data OP1 000003E8 the divisor, 1000
+data OP2 F8A432EB the dividend, -123456789
+data CIT 00000000 the quotient
+data REST 00000000 the remainder
+
+.at 1000
+       LD4,0  OP2
+       LD2I,1 0
+       SRA8,0 31
+       DV4,0  OP1
+       ST4,0  CIT        | NNNN CIT=FFFE1DC0
+       LD4,0  4          (R0) = (R1)
+       BZ     ST4        the remainder is 0
+       LD4,0  OP2
+       SLC4,0 1          the sign in the bit 31
+       SRL8,0 1          the sign in the remainder
+ST4    ST4,1  REST       | NNNN REST=FFFFFCEB
+;= CIT=FFFE1DC0
+;= REST=FFFFFCEB
+
+=== p152-quotient-words
+p. 152: only the quotient of two integers of 32 bits.
+The book prints DV4,0 OP2, which divides the dividend by itself; the
+comment on the same line, (R0,R1)/(OP1), and the program on p. 151 show
+that it must be OP1.
+The numbers are chosen: -123456789 / 1000 = -123456.
+---
+.at 1800
+data OP1 000003E8 the divisor, 1000
+data OP2 F8A432EB the dividend, -123456789
+data CIT 00000000 the quotient
+
+.at 1000
+       LD4,0  OP2
+       LD2I,1 0
+       SRA8,0 31
+       DV4,0  OP1
+       ST4,0  CIT        | NNNN CIT=FFFE1DC0
+;= CIT=FFFE1DC0
+
+=== p153-ex2
+p. 153 and 154: the illustration of EX2.
+---
+.reg 0 B52D0000
+.at 1800
+data A 8B78 DATA,2,2 X'8B78'
+
+.at 1000
+       EX2,0  A         | 01NN R0[0:2]=8128
+;= R0=8128....
+
+=== p154-round-up
+p. 154: the address in X, rounded up to a multiple of 8.
+The address is chosen.
+---
+.at 1800
+data X 00012345 the address
+data MASCA FFFFFFF8 DATA,4,4 X'FFFFFFF8'
+
+.at 1000
+       LD4,0  X
+       AD4I,0 7
+       EX4,0  MASCA
+;= R0=00012348
+
+=== p155-mg2
+p. 155: the illustration of MG2.
+---
+.reg 0 58A70000
+.at 1800
+data A 3649 DATA,2,2 X'3649'
+
+.at 1000
+       MG2,0  A         | 00NN R0[0:2]=7EEF
+;= R0=7EEF....
+
+=== p156-eo2
+p. 156: the illustration of EO2.
+---
+.reg 0 943D0000
+.at 1800
+data A B609 DATA,2,2 X'B609'
+
+.at 1000
+       EO2,0  A         | 00NN R0[0:2]=2234
+;= R0=2234....
+
+=== p159-sll2
+p. 159: the illustration of SLL2, a logical shift to the left. The trace
+shows SH2, the only instruction for all the shifts of a halfword.
+---
+.reg 7 1E710000
+
+.at 1000
+       SLL2,7 5         | 01NN R7[0:2]=CE20
+;= R7=CE20....
+
+=== p160-srl4
+p. 160: the illustration of SRL4, a logical shift to the right.
+---
+.reg 0 D8F8B147
+
+.at 1000
+       SRL4,0 3         | 00NN R0=1B1F1628
+;= R0=1B1F1628
+
+=== p160-times-ten
+p. 160: R1 = 10 x (R0), without a multiplication.
+The number is chosen: 1975.
+---
+.reg 0 000007B7 1975
+
+.at 1000
+       LD4,1  0
+       SLL4,0 3         8 x N
+       SLL4,1 1         2 x N
+       AD4,1  0         10 x N
+;= R1=00004D26
+
+=== p161-slc2
+p. 161: the illustration of SLC2, a circular shift to the left.
+---
+.reg 0 96080000
+
+.at 1000
+       SLC2,0 4         | 00NN R0[0:2]=6089
+;= R0=6089....
+
+=== p162-remainder-by-8
+p. 162: the remainder of the division of (R0) by 8, in the left half of
+R0. The book prints SRL2,0 12, but the remainder has 3 of the 16 bits, so
+the shift must be 13. With 12, the result here would be 15 and not 7.
+The number is chosen: 1975 = 8 x 246 + 7.
+---
+.reg 0 000007B7 1975
+
+.at 1000
+       SRC4,0 3         the remainder in the bits 0 to 2
+       SRL2,0 13        | 00NN R0[0:2]=0007
+;= R0=0007....
+
+=== p163-sla2
+p. 163: the illustration of SLA2, a numeric shift to the left.
+---
+.reg 3 02DB0000
+
+.at 1000
+       SLA2,3 4         | 000N R3[0:2]=2DB0
+;= R3=2DB0....
+
+=== p164-sra4
+p. 164: the illustration of SRA4, a numeric shift to the right.
+---
+.reg 5 861963CC
+
+.at 1000
+       SRA4,5 7         | 01NN R5=FF0C32C7
+;= R5=FF0C32C7
+
+=== p165-sn2
+p. 165: the illustration of SN2, a normalisation. One shift is enough, and
+the other 2 of the 3 are counted in the left half of R1.
+---
+.reg 0 D9B50000
+
+.at 1000
+       SN2,0  3         | 01N0 R0[0:2]=B36A R1[0:2]=0002
+;= R0=B36A....
+;= R1=0002....
+
+=== p165-set-bit
+p. 165, example 1: set the bit of X whose number is in R1. The bits are
+counted from the left. The values are chosen.
+---
+.reg 1 00000005 the number of the bit
+.at 1800
+data X 00FF1234 X
+
+.at 1000
+       LD4I,0 1
+       SRC4,0 1,1       the bit in its place
+       MG4,0  X
+       ST4,0  X         | NNNN X=04FF1234
+;= X=04FF1234
+
+=== p166-clear-bit
+p. 166: clear the bit of X whose number is in R1. The bits are counted
+here from the right. The values are chosen.
+---
+.reg 1 00000004 the number of the bit
+.at 1800
+data X 00FF1234 X
+.at 1808
+data L(X'7FFF') 7FFF L(X'7FFF')
+
+.at 1000
+       LD4,0  X
+       SRC4,0 1,1       the bit in the position 0
+       EX2,0  L(X'7FFF')
+       SLC4,0 1,1       the bits in their places
+       ST4,0  X         | NNNN X=00FF1224
+;= X=00FF1224
+
+=== p166-relative-addresses
+p. 166, example 2: a table of relative addresses. The address of the
+element number INDEX is stored in the word whose address is in R10. The
+elements are counted from 0. The places of A1, A2, and AN are chosen.
+---
+.reg 10 00001840 the address of the result
+.at 1800
+data TAB2 0020 DATA,2,2 A1-TAB2
+data - 0028 DATA,2,2 A2-TAB2
+data - 0030 DATA,2,2 AN-TAB2
+data - 0000 .
+data INDEX 00000001 the number of the element
+.asm A1 EQU TAB2+X'20'
+.asm A2 EQU TAB2+X'28'
+.asm AN EQU TAB2+X'30'
+.at 1840
+data W 00000000 the result
+
+.at 1000
+       LD4,1  INDEX
+       SLL4,1 1          its relative address
+       LDL2,0 TAB2,1     the element
+       AD4I,0 TAB2       the absolute address
+       ST4,0  10.0       | NNNN W=00001828
+;= W=00001828
+
+=== p167-equivalent-instructions
+p. 167: the observation on the program on p. 166. LD4I,0 TAB2,0 can
+replace AD4I,0 TAB2, and each of the last two instructions can replace
+ST4,0 10.0.
+---
+.reg 0 00000028 the relative address, from LDL2,0 TAB2,1
+.reg 10 00001840 the address of the result
+.at 1800
+data TAB2 0028 the table
+.at 1840
+data W 00000000 the result
+
+.at 1000
+       LD4I,0 TAB2,0     | NNNN R0=00001828
+       ST4,0  0,10       | NNNN W=00001828
+       ST4,0  *4*10      | NNNN W=00001828
+;= W=00001828
+
+=== p184-return
+p. 184: the return from a subprogram called with BAL, with an index and
+with an indirect address. The book gives only the two instructions BRU.
+---
+
+.at 1000
+SUB1   LD4I,1 1
+       BRU    0,9        return, with an index
+SUB2   LD4I,2 2
+       BRU    *4*9       return, with an indirect address
+MAIN   BAL,9  SUB1
+       BAL,9  SUB2
+;= R1=00000001
+;= R2=00000002
+
+=== p187-sign-to-number
+p. 187: R0 = 0, 1, or 2, when (R1) is null, positive, or negative.
+Change R1 to try the other cases.
+---
+.reg 1 FFFFFFFB -5
+
+.at 1000
+       LD4I,0 0
+       LD4,1  4*1        sets the flags
+       BZ     ET         null, with R0 = 0
+       LD4I,0 1          does not change the flags
+       BGZ    ET         positive, with R0 = 1
+       LD4I,0 2          negative
+.et
+;= R0=00000002
+
+=== p187-sign-to-number-shift
+p. 187: the same, with a shift instead of the second branch.
+Change R1 to try the other cases.
+---
+.reg 1 FFFFFFFB -5
+
+.at 1000
+       LD4,0  4*1
+       BZ     ET         null, with R0 = 0
+       SRL4,1 31         1 if negative, 0 if positive
+       LD4I,0 1,1        R0 = (R1) + 1
+.et
+;= R0=00000002
+
+=== p189-maximum
+p. 189 and 190, example 1: the largest of the 10 signed halfwords of a
+table, in the left half of R0. The values of the table are chosen.
+---
+.at 1800
+data TAB 0003FFF9012C000C012BFED40000000100020003 the table
+data CON20 00000014 DATA,4,4 20
+
+.at 1000
+       LD4I,9 0          the index in the table
+A1     LDH2,0 TAB,9
+A2     AD4I,9 2          the next element
+       CP4,9  CON20      the end of the table?
+       BZ     FIN
+       CP2,0  TAB,9
+       BGEZ   A2         keep the old element
+       BRU    A1         keep the new element
+.fin
+;= R0=012C....
+
+=== p190-maximum-unsigned
+p. 190, the observations 1 and 2: the program on p. 189 for numbers
+without a sign, with BCF,1 instead of BGEZ; and with LD4I,9 9.2 instead of
+AD4I,9 2. With the same table, the largest number is now FFF9, which is
+-7 with a sign.
+---
+.at 1800
+data TAB 0003FFF9012C000C012BFED40000000100020003 the table
+data CON20 00000014 DATA,4,4 20
+
+.at 1000
+       LD4I,9 0          the index in the table
+A1     LDH2,0 TAB,9
+A2     LD4I,9 9.2        the next element
+       CP4,9  CON20      the end of the table?
+       BZ     FIN
+       CP2,0  TAB,9
+       BCF,1  A2         keep the old element
+       BRU    A1         keep the new element
+.fin
+;= R0=FFF9....
+
+=== p190-maximum-negative-index
+p. 190: the program on p. 189, with an index that grows from -20 to 0, so
+that no comparison is needed for the end of the table.
+---
+.at 1800
+data TAB 0003FFF9012C000C012BFED40000000100020003 the table
+data MIN20 FFFFFFEC DATA,4,4 -20
+
+.at 1000
+       LD4,9  MIN20      the index in the table
+A1     LDH2,0 TAB+10*2,9
+A2     IC4,2  9*4        the next element
+       BGEZ   FIN        the end of the table
+       CP2,0  TAB+10*2,9
+       BGEZ   A2         keep the old element
+       BRU    A1         keep the new element
+.fin
+;= R0=012C....
+
+=== p191-reverse-bits
+p. 191, example 2: the bits of R0, in the reverse order, in R1. The first
+digit of MASCA is the decrement, the second one the mask for the flags,
+and the rest the counter. The value of R0 is chosen.
+---
+.reg 0 12345678
+.at 1800
+data MASCA 1000001F DATA,4,4 X'1000001F'
+
+.at 1000
+       LD4,2  MASCA
+CICLU  SLC4,0 1
+       SRL8,0 1          a bit from R0 to R1
+       SLL4,0 1
+       BDF,2  CICLU      32 times
+;= R1=1E6A2C48
+
+=== p191-reverse-bits-increment
+p. 191: the same, without a branch with decrement.
+---
+.reg 0 12345678
+
+.at 1000
+       LD2I,2 -32        the counter
+CICLU  SLC4,0 1
+       SRL8,0 1          a bit from R0 to R1
+       SLL4,0 1
+       IC2,1  4*2
+       BNZ    CICLU      32 times
+;= R1=1E6A2C48
+
+=== p191-execute-once
+p. 191 and 192, example 3: a sequence that is executed only the first
+time, because the program changes the code of an instruction, from BCT
+(35) to BRU (38). The sequence counts here its executions; the two calls
+and the return are not in the book.
+---
+.at 1800
+data COUNT 00000000 the executions of the sequence
+
+.at 1000
+NOP    BCT,0  A          at first, without effect
+       IC4,1  COUNT      the sequence
+       IC2,3  NOP        changes NOP to BRU
+A      BRU    0,9        return
+MAIN   BAL,9  NOP
+       BAL,9  NOP
+;= COUNT=00000001
+;= NOP=0038
+
+=== p192-skip-once
+p. 192: a sequence that is not executed the first time. BCF,0 (34) is an
+unconditional branch, and is changed to BCT,0 (35), which has no effect.
+The book uses the label BRU for the first instruction. The sequence counts
+here its executions; the two calls and the return are not in the book.
+At a third call, IC2,1 would change the code again, to 36.
+---
+.at 1800
+data COUNT 00000000 the executions of the sequence
+
+.at 1000
+BRU    BCF,0  A          at first, a branch
+       IC4,1  COUNT      the sequence
+A      IC2,1  BRU        changes BCF to BCT
+       BRU    0,9        return
+MAIN   BAL,9  BRU
+       BAL,9  BRU
+;= COUNT=00000001

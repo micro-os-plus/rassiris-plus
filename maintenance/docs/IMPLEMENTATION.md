@@ -72,6 +72,9 @@ The prototype was also used to compare two interpretations of the
 indirect word. With an address of 16 bits, as drawn in figure 3.2, one
 more example fails; with 24 bits it does not (assumption A1).
 
+The prototype, and the other scripts used while the project was written,
+are kept in `maintenance/scripts/making-of/`.
+
 ## 3. The difficulties
 
 **The recognised text is unreliable where it matters most.** The

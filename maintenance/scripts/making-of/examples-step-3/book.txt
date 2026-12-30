@@ -1,0 +1,818 @@
+=== p172-mvsr
+p. 172: the example of MVSR. The addresses are printed; the registers are
+chosen.
+---
+.reg 0 00005800 the address of the string
+.reg 1 00000004 its length
+.at 5800
+data EMI c'ABCDEF' TEXT 'ABCDEF' the source
+.at 5900
+data REC c'123456' TEXT '123456' the destination
+
+.at 1000
+       MVSR,0 REC          | NNNN REC=c'ABCD' R0=00005804 R1=00005904
+
+=== p174-cybr
+p. 174: the example of CYBR.
+---
+.at 1800
+data ALFA F1F2F3F4F5F6F7F8 TEXT '12345678'
+
+.at 1000
+       LD4I,2 ALFA         | 00NN R2=ALFA
+       LD4I,3 5            | 00NN R3=00000005
+       CYBR,2 X'40'        | NNNN ALFA=4040404040 R2=00001805 R3=00000000
+       LD4,4  ALFA+4       5 is a space, 6 is not
+;= R4=40F6F7F8
+
+=== p177-cpsr
+p. 177 and 178: the example of CPSR. The strings have 3 equal characters,
+and the first string is less than the second one.
+---
+.at 1800
+data ALFA 00000000F3F3 DATA,6 X'F3F3'
+data BETA 000000F3F3F3 DATA,6 X'F3F3F3'
+
+.at 1000
+       LD4I,0 ALFA         | 00NN R0=ALFA
+       LD4I,1 6            | 00NN R1=00000006
+       CPSR,0 BETA         | 0NN1 R0=00001806 R1=00000003
+
+=== p195-ldtm
+p. 195 and 196: the illustration of LDTM. The masks 0000 become 0010: the
+instruction selects DD and DB. The STTM is not in the book; it stores the
+masks, to show them.
+---
+.at 1800
+data A 60 DATA X'60'
+data B 00 DATA 0
+
+.at 1000
+       LDTM,3 A            | NNNN
+       STTM,15 B           | NNNN B=20
+
+=== p196-ldc-test-bits
+p. 196, example 1: tests the bits 5 and 7 of the byte X. Its value is
+chosen, with the bit 5 equal to 0, and the bit 7 equal to 1. The values
+loaded in R0, which show the way followed, are not in the book.
+---
+.at 1800
+data X 01 DATA 1
+
+.at 1000
+       LDC,5  X            | N0N1
+       BCT,4  E4           | NNNN
+       BCT,1  E1           | NNNN
+       LD4I,0 0            both are 0
+       BRU    FIN
+E4     LD4I,0 4            the bit 5 is 1
+       BRU    FIN
+E1     LD4I,0 1            the bit 7 is 1
+.fin
+;= R0=00000001
+
+=== p197-ldc-test-address
+p. 197, example 2: branches to M8, M4, or M2 if the address in R0 is a
+multiple of 8, 4, or 2. The address is chosen, a multiple of 4. The values
+loaded in R1, which show the way followed, are not in the book.
+---
+.reg 0 00001804 the address
+
+.at 1000
+       LDC,7  3            the last 3 bits of R0 | N100
+       BCF,7  M8           | NNNN
+       BCF,3  M4           | NNNN
+       BCF,1  M2
+       LD4I,1 1            an odd address
+       BRU    FIN
+M8     LD4I,1 8
+       BRU    FIN
+M4     LD4I,1 4
+       BRU    FIN
+M2     LD4I,1 2
+.fin
+;= R1=00000004
+
+=== p198-sttm
+p. 198: the illustration of STTM. The masks are 1011, and the instruction
+selects 1101.
+---
+.opt DS=1 DD=1 DB=1
+.at 1800
+data A 00 DATA 0
+
+.at 1000
+       STTM,13 A           | NNNN A=90
+
+=== p198-set-bits
+p. 198: LDTM and STTM set the first two bits of X to 0 and 1, without
+changing the others. The book has X equal to 0; here its first bit, and
+some of the others, are 1, to show the effect.
+---
+.at 1800
+data MASCA 70 DATA X'70'
+data X A5 DATA X'A5' in the book, 0
+
+.at 1000
+       LDTM,12 MASCA       the masks 0, 1 | NNNN
+       STTM,12 X           the bits 0 and 1 | NNNN X=65
+
+=== p199-stc
+p. 199: the illustration of STC. The flags are 1110, and the instruction
+selects 0101. The first instruction, which sets the flags, is that of p.
+200.
+---
+.at 1800
+data A 00 DATA 0
+
+.at 1000
+       LDC,14 *            | 111N
+       STC,5  A            | NNNN A=04
+
+=== p199-set-bits
+p. 199, example 1: LDC and STC set the bits 4 and 7 of X to 1, without
+changing the others.
+---
+.at 1800
+data X 00 DATA 0
+data MASCA 0F DATA X'0F'
+
+.at 1000
+       LDC,9  MASCA        | 1NN1
+       STC,9  X            | NNNN X=09
+
+=== p200-set-flags
+p. 199 and 200: the same, with the field Q of the instruction LDC used as
+the mask. The last instruction sets all the flags.
+---
+.at 1800
+data X 00 DATA 0
+
+.at 1000
+       LDC,9  *            | 1NN1
+       STC,9  X            | NNNN X=09
+       LDC,15 *            | 1111
+
+=== p200-conv
+p. 200 and 201, example 2: the subroutine CONV converts a zoned decimal
+number to a binary halfword, in the left half of R0. R1 has the length, and
+R6 the address. The book has two mistakes, kept here. IC2,1 increments R6
+before the first character is read, so R6 must have the address minus 1.
+BCT,15, which should return only for the sign F, returns for all the signs
+that remain, so a negative number is never complemented, and -257 becomes
+257. The calls and the numbers are not in the book.
+---
+.asm R0 EQU 0*4
+.asm R1 EQU 1*4
+.asm R2 EQU 2*4
+.asm R6 EQU 6*4
+.asm R8 EQU 4*8
+.at 1800
+data LIT1 F0F2F5C7 DATA,4 X'F0F2F5C7' 257
+data LIT2 F2F5D7 DATA,3 X'F2F5D7' -257
+data - 00 DATA 0
+data BIN1 0000 RES,2 1
+data BIN2 0000 RES,2 1
+data L(10X) 00000000 .
+data L(10) 000A L(10)
+
+.at 1000
+MAIN   LD4I,1 4
+       LD4I,6 LIT1-1
+       BAL,8  CONV
+       STH2,0 BIN1         | NNNN BIN1=0101
+       LD4I,1 3
+       LD4I,6 LIT2-1
+       BAL,8  CONV
+       STH2,0 BIN2         it should be FEFF | NNNN BIN2=0101
+       BRU    FIN
+CONV   LD4I,2 0
+       LD2I,0 0
+CICL   IC2,1  R6+2         the address of the character
+       LDC,15 *R6          keep the digit | 0000
+       STC,15 R2+3         in R2 | NNNN R2[3:1]=00
+       MPU2,0 L(10)
+       LD2I,0 *R2,0        add the digit
+       SB4I,1 1            the end of the number?
+       BGZ    CICL
+       LD1,1  *R6          examine the sign
+       SRL2,1 4
+       LDC,15 R1           the sign in Z, S, D, C | 1100
+       BCF,1  *R8          the signs A, C, E: +
+       BCT,15 *R8          the sign F: +
+       LDC2,0 R0           a negative number, complement it
+       BRU    0,8
+.fin
+
+=== p205-pack
+p. 205: the illustration of PACK.
+---
+.at 1800
+data ZONA1 FFFFFFFF DATA,4,4 -1 the packed number
+data ZONA2 F3F9F0F1C5 DATA,5 X'F3F9F0F1C5' the zoned number
+
+.at 1000
+       LD4I,0 ZONA2
+       LD4I,1 5
+       PACK,0,4 ZONA1      | 000N ZONA1=0039015C
+
+=== p205-unpk
+p. 205: the illustration of UNPK. The book prints F0 for the digit before
+the last one of the result; it must be F9, since the packed number is
+0341799.
+---
+.at 1800
+data ZONA1 0341799C DATA,4,4 X'0341799C' the packed number
+data ZONA2 z6 RES 6 the zoned number
+
+.at 1000
+       LD4I,0 ZONA2
+       LD4I,1 6
+       UNPK,0,4 ZONA1      | 000N ZONA2=F3F4F1F7F9C9
+
+=== p207-zad
+p. 207: the illustration of ZAD. The LDDA is not in the book.
+---
+.at 1800
+data ZONA2 FFFFFFFF DATA,4,4 -1 the second zone
+data ZONA1 64395C DATA,3 X'64395C' the first zone
+
+.at 1000
+       LDDA,0,4 ZONA2      | NNNN R0=04001800
+       ZAD,0,3 ZONA1       | 000N ZONA2=0064395C
+
+=== p209-shd
+p. 209: the illustration of SHD, with 4 digits to the right. The LDDA is
+not in the book.
+---
+.at 1800
+data ZONA2 9492213C DATA,4,4 X'9492213C'
+
+.at 1000
+       LDDA,0,4 ZONA2      | NNNN R0=04001800
+       SHD,0  X'404'       | 000N ZONA2=0000949C
+
+=== p210-add
+p. 210: the illustration of ADD. The LDDA is not in the book.
+---
+.at 1800
+data ZONA2 0976813C DATA,4,4 X'0976813C' the second zone
+data ZONA1 50425C DATA,3 X'50425C' the first zone
+
+.at 1000
+       LDDA,0,4 ZONA2      | NNNN R0=04001800
+       ADD,0,3 ZONA1       | 000N ZONA2=1027238C
+
+=== p211-sbd
+p. 211: the illustration of SBD. The LDDA is not in the book.
+---
+.at 1800
+data ZONA2 0093012C DATA,4,4 X'0093012C' the second zone
+data ZONA1 08294D DATA,3 X'08294D' the first zone
+
+.at 1000
+       LDDA,0,4 ZONA2      | NNNN R0=04001800
+       SBD,0,3 ZONA1       | 000N ZONA2=0101306C
+
+=== p213-dvd
+p. 213: the illustration of DVD: -75080 / 132 = -568, and the remainder is
+-104. The LDDA is not in the book.
+---
+.at 1800
+data ZONA2 000075080D DATA,5 X'75080D' the dividend
+data ZONA1 132C DATA,2 X'132C' the divisor
+
+.at 1000
+       LDDA,0,5 ZONA2      | NNNN R0=05001800
+       DVD,0,2 ZONA1       | 010N ZONA2=00568D104D
+
+=== p217-transfer
+p. 217: the transfer of a zone with decimal instructions. It is correct
+only when the zone has a packed decimal number. The number is chosen.
+---
+.at 1800
+data EMI 1234567890123456789C DATA,10 D'1234567890123456789' the source
+data REC z10 RES 10 the destination
+
+.at 1000
+       LDDA,0,10 REC       | NNNN R0=0A00180A
+       ZAD,0,10 EMI        | 000N REC=1234567890123456789C
+
+=== p217-transfer-mvsr
+p. 217: the same transfer, with MVSR. The bytes are chosen; they can have
+any values.
+---
+.at 1800
+data EMI c'ABCDEFGHIJ' TEXT 'ABCDEFGHIJ' the source
+data REC z10 RES 10 the destination
+
+.at 1000
+       LD4I,0 EMI          the address
+       LD4I,1 10           the length
+       MVSR,0 REC          | NNNN REC=c'ABCDEFGHIJ' R0=REC R1=00001814
+
+=== p218-add
+p. 217 and 218: the sum of two zoned numbers with 2 digits, as a zoned
+number with 3 digits. The book prints ADD;0,2. The numbers are chosen.
+---
+.at 1800
+data OP1 F2F5 TEXT '25' the first operand
+data OP2 F8F7 TEXT '87' the second operand
+data FIN z3 RES 3 the result
+data MAN1 z2 RES 2 the packed operands
+data MAN2 z2 RES 2
+
+.at 1000
+       LD4I,0 OP1
+       LD4I,1 2
+       PACK,0,2 MAN1       | 000N MAN1=025C
+       LD4I,0 OP2
+       PACK,0,2 MAN2       | 000N MAN2=087C
+       LDDA,0,2 MAN2       | NNNN R0=02001809
+       ADD,0,2 MAN1        | 000N MAN2=112C
+       LD4I,0 FIN
+       LD4I,1 3
+       UNPK,0,2 MAN2       | 000N FIN=F1F1C2
+
+=== p218-multiply
+p. 218: the product of two packed numbers with 3 digits, as a zoned number
+with 6 digits. The numbers are chosen.
+---
+.at 1800
+data OP1 123C DATA,2 D'123' the first operand
+data OP2 045D DATA,2 D'-45' the second operand
+data FIN z6 RES 6 the result
+data MAN z4 RES 4 the packed result
+
+.at 1000
+       LDDA,0,4 MAN        | NNNN R0=0400180A
+       ZAD,0,2 OP2         | 010N MAN=0000045D
+       MPD,0,2 OP1         | 010N MAN=0005535D
+       LD4I,0 FIN
+       LD4I,1 6
+       UNPK,0,4 MAN        | 010N FIN=F0F0F5F5F3D5
+
+=== p219-divide
+p. 219: the quotient and the remainder of two zoned numbers with 2 digits;
+a quotient less than 5 is multiplied by 10. The numbers are chosen, 45 and
+12, so that this happens.
+---
+.at 1800
+data OP1 F1F2 TEXT '12' the divisor
+data OP2 F4F5 TEXT '45' the dividend
+data CIT z2 RES 2 the quotient
+data RES z2 RES 2 the remainder
+data MAN2 z4 RES 4 the division
+data MAN1 z2 RES 2 the packed divisor
+data CINC 5C DATA D'5'
+
+.at 1000
+       LD4I,0 OP1
+       LD4I,1 2
+       PACK,0,2 MAN1       | 000N MAN1=012C
+       LD4I,0 OP2
+       PACK,0,4 MAN2       | 000N MAN2=0000045C
+       LDDA,0,4 MAN2
+       DVD,0,2 MAN1        | 000N MAN2=003C009C
+       LD4I,0 RES
+       UNPK,0,2 MAN2+2     | 000N RES=F0C9
+       LDDA,0,2 MAN2       | NNNN R0=02001808
+       CPD,0,1 CINC        | 010N
+       BGEZ   CONT
+       SHD,0  1            10 times the quotient | 000N MAN2=030C
+CONT   LD4I,0 CIT
+       UNPK,0,2 MAN2       | 000N CIT=F3C0
+
+=== p219-divide-no-shift
+p. 219: the same, with 87 and 12, so that the quotient is not multiplied.
+---
+.at 1800
+data OP1 F1F2 TEXT '12' the divisor
+data OP2 F8F7 TEXT '87' the dividend
+data CIT z2 RES 2 the quotient
+data RES z2 RES 2 the remainder
+data MAN2 z4 RES 4 the division
+data MAN1 z2 RES 2 the packed divisor
+data CINC 5C DATA D'5'
+
+.at 1000
+       LD4I,0 OP1
+       LD4I,1 2
+       PACK,0,2 MAN1
+       LD4I,0 OP2
+       PACK,0,4 MAN2       | 000N MAN2=0000087C
+       LDDA,0,4 MAN2
+       DVD,0,2 MAN1        | 000N MAN2=007C003C
+       LD4I,0 RES
+       UNPK,0,2 MAN2+2     | 000N RES=F0C3
+       LDDA,0,2 MAN2
+       CPD,0,1 CINC        | 000N
+       BGEZ   CONT
+       SHD,0  1            10 times the quotient
+CONT   LD4I,0 CIT
+       UNPK,0,2 MAN2       | 000N CIT=F0C7
+;= MAN2=007C003C
+
+=== p220-pack-table
+p. 219 and 220: packs the elements of a table, zoned numbers with 2 digits,
+each one over itself, from the last one to the first one. ADI has the
+length and the address of the table, so PACK is indirect and indexed. The
+elements are chosen.
+---
+.at 1800
+data TAB F0F0F0F1F0F2F0F3F0F4F0F5F0F6F0F7 TEXT '0001020304050607'
+data - F0F8F0F9F1F0F1F1F1F2F1F3F1F4F1F5 TEXT '0809101112131415'
+data - F1F6F1F7F1F8F1F9F2F0F2F1F2F2F2F3 TEXT '1617181920212223'
+data - F2F4F2F5F2F6F2F7F2F8F2F9F3F0F3F1 TEXT '2425262728293031'
+data - F3F2F3F3F3F4F3F5F3F6F3F7F3F8F3F9 TEXT '3233343536373839'
+data - F4F0F4F1F4F2F4F3F4F4F4F5F4F6F4F7 TEXT '4041424344454647'
+data - F4F8F4F9F5F0F5F1F5F2F5F3F5F4F5F5 TEXT '4849505152535455'
+data - F5F6F5F7F5F8F5F9F6F0F6F1F6F2F6F3 TEXT '5657585960616263'
+data - F6F4F6F5F6F6F6F7F6F8F6F9F7F0F7F1 TEXT '6465666768697071'
+data - F7F2F7F3F7F4F7F5F7F6F7F7F7F8F7F9 TEXT '7273747576777879'
+data - F8F0F8F1F8F2F8F3F8F4F8F5F8F6F8F7 TEXT '8081828384858687'
+data - F8F8F8F9F9F0F9F1F9F2F9F3F9F4F9F5 TEXT '8889909192939495'
+data - F9F6F9F7F9F8F9F9F0F0F0F1F0F2F0F3 TEXT '9697989900010203'
+data - F0F4F0F5F0F6F0F7F0F8F0F9F1F0F1F1 TEXT '0405060708091011'
+data - F1F2F1F3F1F4F1F5F1F6F1F7F1F8F1F9 TEXT '1213141516171819'
+data - F2F0F2F1F2F2F2F3F2F4F2F5F2F6F2F7 TEXT '2021222324252627'
+data ADI 02 DATA,1,4 2 the length of an element
+data - 001800 DATA,3 TAB the address of the table
+data MSK 200000FE DATA,4 X'200000FE'
+
+.at 1000
+       LD4,7  MSK          for BDF, and the index
+RET    LD4I,0 TAB,7        the address of the element | 00NN R0=000018FE
+       LD4I,1 2            its length
+       PACK,0 *ADI,7       | 000N 018FE=027C
+       BDF,7  RET
+;= 01800=000C
+;= 0184A=037C
+;= 018C6=099C
+;= 018C8=000C
+
+=== p302-unpack
+p. 302 and 303, example 2: the subroutine that prints a zone of the memory
+in hexadecimal, 66 bytes in a line. The macro-instruction PUT is replaced
+with 4 instructions, which copy the line to LISTA; the other macros are
+left out. The book has the table without the digit 0. The line must be at
+an address that is not a multiple of 4: otherwise 2 free bytes precede
+SFLIN, and a line has 67 bytes of the zone. BLANC restores the registers of
+REG8, so its direct call would return to the address that was in R8 before
+STM,8; the first LD4I,8 corrects this.
+---
+.at 1800
+data - z2 RES 2
+data LINIE 00C0 DATA,2,2 X'00C0' the line
+data - z132 RES 132
+data SFLIN @SFLIN DATA,4,4 * the address of the end of the line
+data TABEL c'0123456789ABCDEF' TEXT '0123456789ABCDEF'
+data ZONA 0000000000000000000000000000000000000000000000000000F00FFF50 DATA,30 X'F00FFF50'
+data - z115 DATA,120 X'012A6FBA49'
+data - 012A6FBA49 .
+.asm SFZONA EQU *
+data - z2 RES 2
+data REG8 z36 RES,4 9
+data URM @LISTA DATA,4,4 LISTA the place of the next line
+.at 2000
+data LISTA z396 RES 396 the printed lines
+
+.at 1000
+START  LD4I,3 ZONA
+       LD4I,4 SFZONA
+       LD4I,8 CALL         not in the book
+       STM,8  REG8
+       BAL,8  BLANC        spaces in the line
+CALL   BAL,6  UNPK1        print the zone
+       LD4,12 LISTA+52     the end of the first 30 bytes
+       LD4,13 LISTA+56
+       LD4,14 LISTA+296    the end of the zone
+       LD4,15 LISTA+300    and the rest of the line
+       BRU    FIN
+IMPR   STM,8  REG8         keep R0 to R8
+       LD4I,0 LINIE+2      instead of PUT
+       LD4I,1 132
+       MVSR,0 *URM
+       ST4,1  URM
+BLANC  LD4I,0 LINIE+2
+       LD4I,1 132
+       CYBR,0 X'40'
+       LDM,8  REG8
+       BRU    0,8
+UNPK1  LD4I,11 LINIE+2     the address of the destination
+UNPK   LD4I,1 0
+       LD1,1  *4*3         2 digits
+       SLC4,1 4
+       LD1,0  TABEL,1      the first digit
+       ST1,0  11.
+       SRL4,1 28
+       LD1,0  TABEL,1      the second digit
+       ST1,0  11.1
+       LD4I,11 11.2
+       AD4I,3 1
+       CP4,3  4*4          the end of the zone?
+       BLZ    TEST
+       BAL,8  IMPR
+       BRU    0,6
+TEST   CP4,11 SFLIN        the end of the line?
+       BLZ    UNPK
+       BAL,8  IMPR
+       BRU    UNPK1
+.fin
+;= URM=0000218C
+;= R12=c'F00F'
+;= R13=c'FF50'
+;= R14=c'BA49'
+;= R15=c'~~~~'
+
+=== p303-messages
+p. 303 and 304, example 3: prints the messages with the numbers in TAB. The
+macro-instruction PUT, which gives in R9 the address of the next record, is
+replaced with AD4I, and the buffer has all the 8 lines. The other macros
+are left out. T is the table of the addresses of the messages, relative to
+T itself.
+---
+.at 1800
+data TAB 0401030402060308 DATA 4,1,3,4,2,6,3,8
+.asm SFTAB EQU *-1
+data MASCA 10000007 DATA,4,4 X'10000007' the mask for BDF
+.asm Z COM,16,16,16,16 AF(1)-T,AF(2)-T,AF(3)-T,AF(4)-T
+.asm T EQU *-2 there is no message 0
+data - 00120016001B002C Z M1,M2,M3,M4
+data - 003E0042004C0053 Z M5,M6,M7,M8
+data M1 t'001' TEXTC '001'
+data M2 t'1975' TEXTC '1975'
+data M3 t'SIMBOL~NEDEFINIT' TEXTC 'SIMBOL NEDEFINIT'
+data M4 t'EROARE~DE~SINTAXA' TEXTC 'EROARE DE SINTAXA'
+data M5 t'999' TEXTC '999'
+data M6 t'LUNGIME~0' TEXTC 'LUNGIME 0'
+data M7 t'100000' TEXTC '100000'
+data M8 t'SFIRSIT' TEXTC 'SFIRSIT'
+.at 2000
+data B z1072 RES 1072 the 8 lines
+
+.at 1000
+ALFA   LD4,10 MASCA        prepare R10 for BDF
+       LD2I,7 X'00C0'      the code of the line
+       LD4I,9 B-134
+CICLU  AD4I,9 134          instead of PUT
+       LD4I,0 9.2          spaces in the record
+       LD4I,1 132
+       CYBR,0 X'40'
+       STH2,7 9.0          the code | NNNN B=00C0
+       LDC4,1 10*4         minus the counter | 0101 R1=EFFFFFF9
+       LD1,0  SFTAB,1      the number of the message
+       SRL4,0 23           multiplied by 2
+       LDL2,0 T,0          the relative address
+       AD4I,0 T            the absolute address
+       LD1,1  *0
+       SRL4,1 24           the length
+       LD4I,0 1,0          skip the length
+       MVSR,0 9.2          the message
+       BDF,10 CICLU        8 times
+;= B+2=c'EROARE~DE~SINTAXA'
+;= B+136=c'001'
+;= B+270=c'SIMBOL~NEDEFINIT'
+;= B+404=c'EROARE~DE~SINTAXA'
+;= B+538=c'1975'
+;= B+672=c'LUNGIME~0'
+;= B+806=c'SIMBOL~NEDEFINIT'
+;= B+940=c'SFIRSIT'
+
+=== p308-answer
+p. 308, example 4: checks if the answer of the operator is DA. The answer
+is in MESOP, after its length, and is chosen. The book prints LD4I,2 2, but
+the length must be in R1. The monitor calls are left out: the way followed
+is shown by R7.
+---
+.at 1800
+data MESOP t'DA' TEXTC 'DA' the answer
+data AFIRM c'DA' TEXT 'DA'
+
+.at 1000
+TESMEOP LD4I,0 MESOP+1
+       LD4I,1 2
+       CPSR,0 AFIRM        | 1NN0 R0=AFIRM R1=00000002
+       BZ     RESTART
+       LD4I,7 1            stop the program
+       BRU    FIN
+RESTART LD4I,7 2           continue
+.fin
+;= R7=00000002
+
+=== p316-bindec
+p. 316 and 317, example 10: the subroutine BINDEC converts a binary
+halfword to 4 decimal digits, and replaces the zeros before the number with
+spaces. R1 has the number, and R2 the address after the 4 characters. The
+number is chosen, 407.
+---
+.asm R2 EQU 4*2
+.asm R3 EQU 4*3
+.at 1800
+data NRLIN 0197 DATA,2,2 407
+data - 0000 DATA,2,2 0
+data LINIE FFFFFFFF DATA,4,4 -1
+data L(10) 000A L(10)
+
+.at 1000
+MAIN   LDH2,1 NRLIN
+       LD4I,2 LINIE+4      the address after the result
+       BAL,3  BINDEC
+       LD4,5  LINIE
+       BRU    FIN
+BINDEC LD2I,4 X'F400'      F: 4 cycles; 40: a space
+CICLU  SB4I,2 1
+       SRL4,1 16
+       DVU2,1 L(10)
+       LD1I,0 '0',1        the digit, with the zone F
+       ST1,0  0,2
+       SLL2,4 1            the end of the 4 cycles?
+       BLZ    CICLU
+BLANC  LDC,15 *R2          a zero before the number? | 0000
+       BCT,15 *R3          no, return
+       ST1,4  *R2          a space instead of it | NNNN LINIE=40
+       IC4,1  R2           the next character
+       BRU    BLANC
+.fin
+;= R5=c'~407'
+
+=== p318-examine
+p. 318, example 11: replaces with CAR2 the characters of IDENT up to the
+first one equal to CAR1, and counts them. The book prints an asterisk
+outside of the apostrophes of IDENT; the length 8 is that without it. The
+macro-instructions are left out.
+---
+.at 1800
+data CAR1 c'A' DATA 'A' the character searched for
+data CAR2 c'1' DATA C'1' the replacement
+data TALLY 0000 RES,2 1 the counter
+data LINIE 00C0 DATA,2 X'C0' the code of the line
+data IDENT c'3BBA*A12' TEXT '3BBA*A12' the string
+data - 0000 RES 2
+data PARAM 0800FF00 DATA,4,4 X'0800FF00'
+
+.at 1000
+START  LD1,2  CAR2         the replacement
+       LD1,3  CAR1         the character searched for
+       LD4I,0 IDENT        the address of the string
+       LD4I,1 8            its length
+       BAL,8  TRTR
+       BRU    FIN
+TRTR   ST1,2  CYBR+3       changes the instruction CYBR | NNNN CYBR+3=F1
+       ST1,3  PARAM+3      and the parameters | NNNN PARAM+3=C1
+       TRTR,0 PARAM        | 1N10 R0=IDENT R1=00000003
+       LDH2,2 6            the number of the characters
+       STH2,2 TALLY        | NNNN TALLY=0003
+CYBR   CYBR,0 0            | NNNN IDENT=c'111' R0=00001809 R1=00000000
+       BRU    0,8
+.fin
+
+=== p319-test-card
+p. 319 to 321, example 12: the subroutine TESTNA puts an asterisk in the
+first column of a card, unless the columns 10 to 14 have a number, and the
+columns 16 to 20 only letters and spaces. The book prints LD41,1 for the
+second LD4I,1. The macro-instructions are left out: the 3 cards are in the
+memory. The last two are wrong, one for each condition.
+---
+.at 1800
+data CART1 c'~~~~~~~~~1234A~ION~A' TEXT '         1234A ION A' 
+data CART2 c'~~~~~~~~~12B45~POPA~' TEXT '         12B45 POPA ' a letter in the number
+data CART3 c'~~~~~~~~~1234J~P0PA~' TEXT '         1234J P0PA ' a digit in the name
+.at 1840
+data CART z9 RES 9 the card
+data NUM z5 RES 5 the number
+data - z1 RES 1 the separator
+data ALF z5 RES 5 the name
+data - z60 RES 60
+data NUM1 z5 RES 5 the translated number
+data ALF1 z5 RES 5 the translated name
+.at 18A0
+data TABTRAD z64 DATA,64 0 00-63
+data - 02 DATA X'02' 64: the space
+data - z128 DATA,128 0 65-192
+data - 03030303 DATA,4 X'03030303' 193-196: ABCD
+data - 0303030303 DATA,5 X'0303030303' 197-201: EFGHI
+data - z7 DATA,7 0 202-208
+data - 03030303 DATA,4 X'03030303' 209-212: JKLM
+data - 0303030303 DATA,5 X'0303030303' 213-217: NOPQR
+data - z8 DATA,8 0 218-225
+data - 03030303 DATA,4 X'03030303' 226-229: STUV
+data - 03030303 DATA,4 X'03030303' 230-233: WXYZ
+data - z6 DATA,6 0 234-239
+data - 0505050505 DATA,5 X'0505050505' 240-244: 01234
+data - 0505050505 DATA,5 X'0505050505' 245-249: 56789
+data - z6 DATA,6 0 250-255
+data NUMERIC1 080F0404 DATA,4,4 X'080F0404' tests the digits
+data NUMERIC2 080F0101 DATA,4,4 X'080F0101' tests the last digit
+data ALFABETI 080F0202 DATA,4,4 X'080F0202' tests the letters
+
+.at 1000
+START  LD4I,0 CART1
+       LD4I,1 20
+       MVSR,0 CART
+       BAL,8  TESTNA
+       LD1,4  CART
+       LD4I,0 CART2
+       LD4I,1 20
+       MVSR,0 CART
+       BAL,8  TESTNA
+       LD1,5  CART
+       LD4I,0 CART3
+       LD4I,1 20
+       MVSR,0 CART
+       BAL,8  TESTNA
+       LD1,6  CART
+       BRU    FIN
+TESTNA LD4I,0 NUM          copy the number
+       LD4I,1 5
+       MVSR,0 NUM1
+       LD4I,0 NUM1         translate the digits
+       LD4I,1 4
+       LD4I,2 TABTRAD      the table
+       TRTR,2 NUMERIC1     | 1N00 NUM1=05050505 R0=00001894 R1=00000000
+       BCF,8  EROARE
+       LD4I,1 1            translate the last digit
+       TRTR,2 NUMERIC2
+       BCF,8  EROARE
+       LD4I,0 ALF          copy the name
+       LD4I,1 5
+       MVSR,0 ALF1
+       LD4I,0 ALF1         translate the name
+       LD4I,1 5
+       TRTR,2 ALFABETI
+       BCT,8  *32          return, the card is correct
+EROARE LD1I,0 C'*'         mark the card
+       ST1,0  CART
+       BRU    0,8
+.fin
+;= R4=40000000
+;= R5=5C000000
+;= R6=5C000000
+
+=== p321-spaces
+p. 321 and 322, example 13: tests if a zone has only spaces; if not, R0 has
+the address after the first other character, and R1 the length that
+remains. The first two sequences, which prepare the zone with and without
+such a character, at the place 200, and R7, which shows the way followed,
+are not in the book.
+---
+.at 1800
+data SPATIU z256 RES 256 the zone
+data COMAN 080EFF40 DATA,4,4 X'080EFF40'
+
+.at 1000
+START  LD4I,0 SPATIU
+       LD4I,1 256
+       CYBR,0 X'40'        spaces
+       BAL,8  TEST
+       LD1I,0 C'*'
+       ST1,0  SPATIU+200
+       BAL,8  TEST
+       BRU    FIN
+TEST   LD4I,0 SPATIU       the address of the zone
+       LD4I,1 256          its length
+       TRTR,0 COMAN        | 1N00 R0=COMAN R1=00000000
+       BCF,8  ET1          a character that is not a space
+       AD4I,7 1            only spaces
+       BRU    0,8
+ET1    AD4I,7 16           not only spaces
+       BRU    0,8
+.fin
+;= R7=00000011
+;= R0=000018C9
+;= R1=00000037
+
+=== p323-recode
+p. 322 to 324, example 14: translates from the FRIDEN code to EBCDIC, up to
+the character STOP, which becomes @; the characters without a translation
+become $. Reading the tape is left out; the text is chosen, FELIX 256. Two
+mistakes of the book are corrected. COMAN is there X'0805FF0B', which
+compares the translated character with the code of STOP, so it never stops.
+The first line of TRAD has only 31 characters, without a $ before the 3,
+and the last one 33; all the codes must have an odd number of bits 1.
+---
+.asm R2 EQU 4*2
+.at 1800
+data TAMP @T1 DATA,4,4 T1
+data COMAN 0804FF0B DATA,4,4 X'0804FF0B' searches for STOP
+data LISTA @REC DATA,4,4 REC the parameters
+data T1 7675437937000215160B DATA,10 X'7675437937000215160B' the text read
+data - z90 RES 90
+data REC z100 RES 100 the result
+data TRAD c'$12$4$$78$$@$$$$$$$3$56$$9$$$$$$' TEXT '$12$4$$78$$@$$$$$$$3$56$$9$$$$$$'
+data - c'0$$T$VW$$Z$$$$$$$$S$U$$XY$$$$$$$' TEXT '0$$T$VW$$Z$$$$$$$$S$U$$XY$$$$$$$'
+data - c'$$$L$NO$$R$$$$$$$JK$M$$PQ$$$$$$$' TEXT '$$$L$NO$$R$$$$$$$JK$M$$PQ$$$$$$$'
+data - c'$AB$D$$GH$$$$$$$$$$C$EF$$I$$$$$$' TEXT '$AB$D$$GH$$$$$$$$$$C$EF$$I$$$$$$'
+
+.at 1000
+MAIN   LD4I,2 LISTA
+       BAL,8  START
+       BRU    FIN
+START  LD4,7  *R2          the address of the result
+       LD4,0  TAMP         the address of the text
+       LD4I,1 100          the number of the characters
+       LD4I,2 TRAD         the table
+       TRTR,2 COMAN        | 1N10 T1=c'FELIX$256@' R0=T1 R1=0000000A
+       MVSR,0 *4*7         | NNNN REC=c'FELIX$256@' R0=00001816 R1=0000187A
+       BRU    0,8
+.fin

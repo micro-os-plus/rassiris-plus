@@ -124,7 +124,11 @@ Rules:
 - `maintenance/config/` - `top-templates.json`, the configuration of the
   generator of the common files, maintained by the user; the other files
   are generated
-- `maintenance/scripts/` - generated
+- `maintenance/scripts/` - generated, except for `making-of/`
+- `maintenance/scripts/making-of/` - the scripts used while the project was
+  written, kept only as a record; do not maintain them, and do not run them
+  on the project, since some of them edit it. The script to use for the
+  alterations is `tests/alterations.py`
 - `Makefile` - the build
 - `package.json` - the dependencies and the maintenance scripts
 - `xpacks/` - installed by `xpm`; do not edit. Only
