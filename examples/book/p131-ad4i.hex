@@ -1,0 +1,11 @@
+; p. 131: the illustration of AD4I. The 24 bits of the operand, 6DC069, are
+; made here with a base register.
+
+P=1000
+@0 0D3B1AF7     ; R0
+@24 006D0000    ; R9
+
+@1000
+1027C069    ; 1000        AD4I,0  9.X'C069'  | 0000 R0=0DA8DB60
+
+;= R0=0DA8DB60

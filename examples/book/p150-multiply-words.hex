@@ -1,0 +1,17 @@
+; p. 150: the product of two signed integers of 32 bits, on 64 bits.
+; The numbers are chosen: 100000 x -30000 = -3000000000.
+
+P=1000
+@1800
+FFFF8AD0    ; 1800  OP1   the multiplier, -30000
+000186A0    ; 1804  OP2   the multiplicand, 100000
+00000000    ; 1808  REZ   RES,8 1
+00000000    ; 180C
+
+@1000
+000A1804    ; 1000        LD4,0   OP2
+00691800    ; 1004        MP4,0   OP1
+006B0601    ; 1008        SRA8,0  1
+005B1808    ; 100C        ST8,0   REZ        | NNNN 01808=FFFFFFFF4D2FA200
+
+;= 01808=FFFFFFFF4D2FA200

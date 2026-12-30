@@ -1,0 +1,10 @@
+; p. 146: the illustration of CP4. The first number is the larger one, both
+; with and without a sign, so S = 0 and C = 0.
+
+P=1000
+@0 CDBED813     ; R0
+@1800
+8DE573D0    ; 1800  A     DATA,4,4 X'8DE573D0'
+
+@1000
+00121800    ; 1000        CP4,0   A          | 0000

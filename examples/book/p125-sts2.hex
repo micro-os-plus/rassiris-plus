@@ -1,0 +1,13 @@
+; p. 125: the illustration of STS2. Only the bits selected by the mask in R1
+; are stored.
+
+P=1000
+@0 36DE0000     ; R0
+@4 97630000     ; R1 = the mask
+@1800
+AE2D0000    ; 1800  A     DATA,2,2 X'AE2D'
+
+@1000
+00441800    ; 1000        STS2,0  A          | NNNN 01800=3E4E
+
+;= 01800=3E4E

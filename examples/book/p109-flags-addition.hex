@@ -1,0 +1,14 @@
+; p. 109 and 110: the flags after the addition of 1000...0 and 1000...0.
+; The carries r0 = 1 and r1 = 0 are different, so D = 1; the result is 0,
+; Z = 1; S = 0 xor D = 1; and C = r0 = 1.
+; The overflow is masked (DB=1), to reach the end.
+
+P=1000 DB=1
+@1800
+80000000    ; 1800  A     DATA,2,2 X'8000'
+
+@1000
+00298000    ; 1000        LD2I,0  X'8000'    | NNNN R0[0:2]=8000
+001D1800    ; 1004        ADH2,0  A          | 1111 R0[0:2]=0000
+
+;= R0=0000....

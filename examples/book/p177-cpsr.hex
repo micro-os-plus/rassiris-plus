@@ -1,0 +1,13 @@
+; p. 177 and 178: the example of CPSR. The strings have 3 equal characters,
+; and the first string is less than the second one.
+
+P=1000
+@1800
+00000000    ; 1800  ALFA  DATA,6 X'F3F3'
+F3F30000    ; 1804  BETA  DATA,6 X'F3F3F3'
+00F3F3F3    ; 1808
+
+@1000
+002A1800    ; 1000        LD4I,0  ALFA       | 00NN R0=00001800
+012A0006    ; 1004        LD4I,1  6          | 00NN R1=00000006
+004D1806    ; 1008        CPSR,0  BETA       | 0NN1 R0=00001806 R1=00000003

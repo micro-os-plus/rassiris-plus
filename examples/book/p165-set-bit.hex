@@ -1,0 +1,15 @@
+; p. 165, example 1: set the bit of X whose number is in R1. The bits are
+; counted from the left. The values are chosen.
+
+P=1000
+@4 00000005     ; R1 = the number of the bit
+@1800
+00FF1234    ; 1800  X     X
+
+@1000
+002A0001    ; 1000        LD4I,0  1
+01A10501    ; 1004        SRC4,0  1,1          the bit in its place
+00061800    ; 1008        MG4,0   X
+005A1800    ; 100C        ST4,0   X          | NNNN 01800=04FF1234
+
+;= 01800=04FF1234

@@ -1,0 +1,12 @@
+; p. 104: the address 21 is the second byte of R5, better written as 4*5+1.
+; The book gives no values; those below are chosen.
+
+P=1000
+@10 00000000    ; R4
+@14 A1B2C3D4    ; R5
+
+@1000
+04180015    ; 1000        LD1,4   21         | 01NN R4[0:1]=B2
+04180015    ; 1004        LD1,4   4*5+1      | 01NN R4[0:1]=B2
+
+;= R4=B2000000

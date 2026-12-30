@@ -1,0 +1,20 @@
+; p. 152: only the quotient of two integers of 32 bits.
+; The book prints DV4,0 OP2, which divides the dividend by itself; the
+; comment on the same line, (R0,R1)/(OP1), and the program on p. 151 show
+; that it must be OP1.
+; The numbers are chosen: -123456789 / 1000 = -123456.
+
+P=1000
+@1800
+000003E8    ; 1800  OP1   the divisor, 1000
+F8A432EB    ; 1804  OP2   the dividend, -123456789
+00000000    ; 1808  CIT   the quotient
+
+@1000
+000A1804    ; 1000        LD4,0   OP2
+01290000    ; 1004        LD2I,1  0
+006B061F    ; 1008        SRA8,0  31
+00681800    ; 100C        DV4,0   OP1
+005A1808    ; 1010        ST4,0   CIT        | NNNN 01808=FFFE1DC0
+
+;= 01808=FFFE1DC0

@@ -1,0 +1,22 @@
+; p. 127, example 3: the access to the fields of the general information
+; zone (ZIG), with a base register. R15 has the address of the table of the
+; segments, whose first word is the address of the zone.
+; The contents of the zone are chosen; the book gives only the offsets.
+
+P=1000
+@3C 00001800    ; R15
+@1800
+00001840    ; 1800  TABS  the address of the zone
+@1840
+00000000    ; 1840  ZIG   RES,1 18
+00000000    ; 1844
+00000000    ; 1848
+00000000    ; 184C
+0000042A    ; 1850        +18, the return code; +19, the key
+F1F9F7F6    ; 1854        +20, the date
+
+@1000
+790A0000    ; 1000        LD4,9   15.0       | 00NN R9=00001840
+10180012    ; 1004        LD1,0   9.18       | 00NN R0[0:1]=04
+10180013    ; 1008        LD1,0   9.19       | 00NN R0[0:1]=2A
+122A0014    ; 100C        LD4I,2  9.20       | NNNN R2=00001854

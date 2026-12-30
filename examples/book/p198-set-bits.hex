@@ -1,0 +1,11 @@
+; p. 198: LDTM and STTM set the first two bits of X to 0 and 1, without
+; changing the others. The book has X equal to 0; here its first bit, and
+; some of the others, are 1, to show the effect.
+
+P=1000
+@1800
+70A50000    ; 1800  MASCA DATA X'70'; X DATA X'A5' in the book, 0
+
+@1000
+0C411800    ; 1000        LDTM,12 MASCA        the masks 0, 1 | NNNN
+0C401801    ; 1004        STTM,12 X            the bits 0 and 1 | NNNN 01801=65

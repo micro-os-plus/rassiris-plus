@@ -1,0 +1,14 @@
+; p. 154: the address in X, rounded up to a multiple of 8.
+; The address is chosen.
+
+P=1000
+@1800
+00012345    ; 1800  X     the address
+FFFFFFF8    ; 1804  MASCA DATA,4,4 X'FFFFFFF8'
+
+@1000
+000A1800    ; 1000        LD4,0   X
+00270007    ; 1004        AD4I,0  7
+00021804    ; 1008        EX4,0   MASCA
+
+;= R0=00012348

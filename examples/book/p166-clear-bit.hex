@@ -1,0 +1,18 @@
+; p. 166: clear the bit of X whose number is in R1. The bits are counted
+; here from the right. The values are chosen.
+
+P=1000
+@4 00000004     ; R1 = the number of the bit
+@1800
+00FF1234    ; 1800  X     X
+@1808
+7FFF0000    ; 1808  L(X'7FFF') L(X'7FFF')
+
+@1000
+000A1800    ; 1000        LD4,0   X
+01A10501    ; 1004        SRC4,0  1,1          the bit in the position 0
+00011808    ; 1008        EX2,0   L(X'7FFF')
+01A10101    ; 100C        SLC4,0  1,1          the bits in their places
+005A1800    ; 1010        ST4,0   X          | NNNN 01800=00FF1224
+
+;= 01800=00FF1224

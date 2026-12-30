@@ -1,0 +1,11 @@
+; p. 136: the illustration of SB4I. The 24 bits of the operand, B041F2, are
+; made here with a base register.
+
+P=1000
+@0 7FA45B4F     ; R0
+@24 00B00000    ; R9
+
+@1000
+102641F2    ; 1000        SB4I,0  9.X'41F2'  | 0000 R0=7EF4195D
+
+;= R0=7EF4195D

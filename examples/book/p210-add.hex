@@ -1,0 +1,10 @@
+; p. 210: the illustration of ADD. The LDDA is not in the book.
+
+P=1000
+@1800
+0976813C    ; 1800  ZONA2 DATA,4,4 X'0976813C' the second zone
+50425C00    ; 1804  ZONA1 DATA,3 X'50425C' the first zone
+
+@1000
+042B1800    ; 1000        LDDA,0,4 ZONA2     | NNNN R0=04001800
+03611804    ; 1004        ADD,0,3 ZONA1      | 000N 01800=1027238C

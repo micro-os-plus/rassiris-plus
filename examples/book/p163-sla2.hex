@@ -1,0 +1,9 @@
+; p. 163: the illustration of SLA2, a numeric shift to the left.
+
+P=1000
+@C 02DB0000     ; R3
+
+@1000
+03200204    ; 1000        SLA2,3  4          | 000N R3[0:2]=2DB0
+
+;= R3=2DB0....

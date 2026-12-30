@@ -1,0 +1,10 @@
+; p. 199, example 1: LDC and STC set the bits 4 and 7 of X to 1, without
+; changing the others.
+
+P=1000
+@1800
+000F0000    ; 1800  X     DATA 0; MASCA DATA X'0F'
+
+@1000
+09431801    ; 1000        LDC,9   MASCA      | 1NN1
+09421800    ; 1004        STC,9   X          | NNNN 01800=09

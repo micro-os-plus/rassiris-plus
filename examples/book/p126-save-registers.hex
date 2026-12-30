@@ -1,0 +1,29 @@
+; p. 126: a subprogram that saves R0 to R8 at its beginning, and restores
+; them at its end. The call, the return, and the instruction that changes
+; R1 are not in the book.
+
+P=1010
+@0 00000A00     ; R0
+@4 00000A01     ; R1
+@20 00000A08    ; R8
+@1800
+00000000    ; 1800  REG08 RES,4 9
+00000000    ; 1804
+00000000    ; 1808
+00000000    ; 180C
+00000000    ; 1810
+00000000    ; 1814
+00000000    ; 1818
+00000000    ; 181C
+00000000    ; 1820
+
+@1000
+082D1800    ; 1000  SPRG  STM,8   REG08
+012A0000    ; 1004        LD4I,1  0            the body of the subprogram
+082C1800    ; 1008        LDM,8   REG08
+09B80000    ; 100C        BRU     0,9          return
+09391000    ; 1010  MAIN  BAL,9   SPRG
+
+;= R0=00000A00
+;= R1=00000A01
+;= R8=00000A08

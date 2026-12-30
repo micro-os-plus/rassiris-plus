@@ -1,0 +1,9 @@
+; p. 161: the illustration of SLC2, a circular shift to the left.
+
+P=1000
+@0 96080000     ; R0
+
+@1000
+00200104    ; 1000        SLC2,0  4          | 00NN R0[0:2]=6089
+
+;= R0=6089....

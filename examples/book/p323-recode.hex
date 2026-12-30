@@ -1,0 +1,112 @@
+; p. 322 to 324, example 14: translates from the FRIDEN code to EBCDIC, up to
+; the character STOP, which becomes @; the characters without a translation
+; become $. Reading the tape is left out; the text is chosen, FELIX 256. Two
+; mistakes of the book are corrected. COMAN is there X'0805FF0B', which
+; compares the translated character with the code of STOP, so it never stops.
+; The first line of TRAD has only 31 characters, without a $ before the 3,
+; and the last one 33; all the codes must have an odd number of bits 1.
+
+P=1000
+@1800
+0000180C    ; 1800  TAMP  DATA,4,4 T1
+0804FF0B    ; 1804  COMAN DATA,4,4 X'0804FF0B' searches for STOP
+00001870    ; 1808  LISTA DATA,4,4 REC the parameters
+76754379    ; 180C  T1    DATA,10 X'7675437937000215160B' the text read
+37000215    ; 1810
+160B0000    ; 1814        RES 90
+00000000    ; 1818
+00000000    ; 181C
+00000000    ; 1820
+00000000    ; 1824
+00000000    ; 1828
+00000000    ; 182C
+00000000    ; 1830
+00000000    ; 1834
+00000000    ; 1838
+00000000    ; 183C
+00000000    ; 1840
+00000000    ; 1844
+00000000    ; 1848
+00000000    ; 184C
+00000000    ; 1850
+00000000    ; 1854
+00000000    ; 1858
+00000000    ; 185C
+00000000    ; 1860
+00000000    ; 1864
+00000000    ; 1868
+00000000    ; 186C
+00000000    ; 1870  REC   RES 100 the result
+00000000    ; 1874
+00000000    ; 1878
+00000000    ; 187C
+00000000    ; 1880
+00000000    ; 1884
+00000000    ; 1888
+00000000    ; 188C
+00000000    ; 1890
+00000000    ; 1894
+00000000    ; 1898
+00000000    ; 189C
+00000000    ; 18A0
+00000000    ; 18A4
+00000000    ; 18A8
+00000000    ; 18AC
+00000000    ; 18B0
+00000000    ; 18B4
+00000000    ; 18B8
+00000000    ; 18BC
+00000000    ; 18C0
+00000000    ; 18C4
+00000000    ; 18C8
+00000000    ; 18CC
+00000000    ; 18D0
+5BF1F25B    ; 18D4  TRAD  TEXT '$12$4$$78$$@$$$$$$$3$56$$9$$$$$$'
+F45B5BF7    ; 18D8
+F85B5B7C    ; 18DC
+5B5B5B5B    ; 18E0
+5B5B5BF3    ; 18E4
+5BF5F65B    ; 18E8
+5BF95B5B    ; 18EC
+5B5B5B5B    ; 18F0
+F05B5BE3    ; 18F4        TEXT '0$$T$VW$$Z$$$$$$$$S$U$$XY$$$$$$$'
+5BE5E65B    ; 18F8
+5BE95B5B    ; 18FC
+5B5B5B5B    ; 1900
+5B5BE25B    ; 1904
+E45B5BE7    ; 1908
+E85B5B5B    ; 190C
+5B5B5B5B    ; 1910
+5B5B5BD3    ; 1914        TEXT '$$$L$NO$$R$$$$$$$JK$M$$PQ$$$$$$$'
+5BD5D65B    ; 1918
+5BD95B5B    ; 191C
+5B5B5B5B    ; 1920
+5BD1D25B    ; 1924
+D45B5BD7    ; 1928
+D85B5B5B    ; 192C
+5B5B5B5B    ; 1930
+5BC1C25B    ; 1934        TEXT '$AB$D$$GH$$$$$$$$$$C$EF$$I$$$$$$'
+C45B5BC7    ; 1938
+C85B5B5B    ; 193C
+5B5B5B5B    ; 1940
+5B5B5BC3    ; 1944
+5BC5C65B    ; 1948
+5BC95B5B    ; 194C
+5B5B5B5B    ; 1950
+
+@1000
+022A1808    ; 1000  MAIN  LD4I,2  LISTA
+0839100C    ; 1004        BAL,8   START
+00381028    ; 1008        BRU     FIN
+870A0008    ; 100C  START LD4,7   *R2          the address of the result
+000A1800    ; 1010        LD4,0   TAMP         the address of the text
+012A0064    ; 1014        LD4I,1  100          the number of the characters
+022A18D4    ; 1018        LD4I,2  TRAD         the table
+024F1804    ; 101C        TRTR,2  COMAN
+;          | 1N10 0180C=C6C5D3C9E75BF2F5F67C R0=0000180C
+;          | R1=0000000A
+8049001C    ; 1020        MVSR,0  *4*7
+;          | NNNN 01870=C6C5D3C9E75BF2F5F67C R0=00001816
+;          | R1=0000187A
+08B80000    ; 1024        BRU     0,8
+;            1028  FIN

@@ -1,0 +1,8 @@
+; p. 117: the example of LD4I.
+
+P=1000
+
+@1000
+0A2A00FF    ; 1000        LD4I,10 X'FF'      | NNNN R10=000000FF
+
+;= R10=000000FF

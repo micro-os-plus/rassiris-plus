@@ -1,0 +1,33 @@
+; p. 125 and 126, example 1: loads and stores.
+; In the last line but two, the address is A5+(R1) = A1-10+10 = A1. The
+; book prints A1:000FFFFFF there, with a digit too many.
+; L(10) is a word for LD4, but a halfword for LDH2.
+
+P=1000
+@1800
+FFFFFFFF    ; 1800  A1    DATA,4,4 -1
+0000000A    ; 1804  A2    DATA,4,4 10
+000000BB    ; 1808  A3    DATA,4,4 X'BB'
+00000000    ; 180C  A4    RES,4 1
+000017F6    ; 1810  A5    DATA,4,4 A1-10
+@1818
+0000000A    ; 1818  L(10) L(10), as a word
+000A0000    ; 181C  L(10H) L(10), as a halfword
+
+@1000
+0C2A1800    ; 1000        LD4I,12 A1         | NNNN R12=00001800
+000A1800    ; 1004        LD4,0   A1         | 01NN R0=FFFFFFFF
+00091804    ; 1008        LDH2,0  A2         | 10NN R0[0:2]=0000
+00AAFFFF    ; 100C        LD4I,0  -1,0       | NNNN R0=0001FFFE
+0008180A    ; 1010        LDL2,0  A3+2       | 00NN R0=000000BB
+002900FF    ; 1014        LD2I,0  X'FF'      | NNNN R0[0:2]=00FF
+410A0004    ; 1018        LD4,1   12.4       | 00NN R1=0000000A
+005A180C    ; 101C        ST4,0   A4         | NNNN 0180C=00FF00BB
+40590008    ; 1020        STH2,0  12.8       | NNNN 01808=00FF
+0CD90008    ; 1024        STH2,0  8,12       | NNNN 01808=00FF
+C1D80010    ; 1028        ST1,0   *12.16,1   | NNNN 01800=00
+070A1818    ; 102C        LD4,7   L(10)      | 00NN R7=0000000A
+0709181C    ; 1030        LDH2,7  L(10H)     | 00NN R7[0:2]=000A
+
+;= R0=00FF00BB
+;= R7=000A000A

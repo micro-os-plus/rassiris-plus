@@ -1,0 +1,24 @@
+; p. 189 and 190, example 1: the largest of the 10 signed halfwords of a
+; table, in the left half of R0. The values of the table are chosen.
+
+P=1000
+@1800
+0003FFF9    ; 1800  TAB   the table
+012C000C    ; 1804
+012BFED4    ; 1808
+00000001    ; 180C
+00020003    ; 1810
+00000014    ; 1814  CON20 DATA,4,4 20
+
+@1000
+092A0000    ; 1000        LD4I,9  0            the index in the table
+09891800    ; 1004  A1    LDH2,0  TAB,9
+09270002    ; 1008  A2    AD4I,9  2            the next element
+09121814    ; 100C        CP4,9   CON20        the end of the table?
+08351020    ; 1010        BZ      FIN
+09911800    ; 1014        CP2,0   TAB,9
+04341008    ; 1018        BGEZ    A2           keep the old element
+00381004    ; 101C        BRU     A1           keep the new element
+;            1020  FIN
+
+;= R0=012C....

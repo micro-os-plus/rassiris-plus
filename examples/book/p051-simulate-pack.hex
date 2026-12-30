@@ -1,0 +1,42 @@
+; p. 51, fig. 1.6: the source program of the programming form, a subroutine
+; that does the same as PACK,0 *8. The comments of the form are cut off in
+; the scan. Its line 7 prints SD1,0, but the comment says that it loads a
+; character: it is LD1,0. The call, the number, and its place are chosen.
+
+P=1000
+@4 00000005     ; R1 = the length of the zoned number
+@8 04001800     ; R2 = the length of the result, and the address of the number
+@C 00001808     ; R3 = the address of the result
+@1800
+F1F2F3F4    ; 1800  ZONED TEXT '12345'
+F5000000    ; 1804
+@1808
+FFFFFFFF    ; 1808  RESULT DATA,4,4 -1
+
+@1000
+08391008    ; 1000  MAIN  BAL,8   SPPACK
+0038105C    ; 1004        BRU     LAST
+025B0028    ; 1008  SPPACK ST8,2   4*10        R10 and R11 = R2 and R3
+02210418    ; 100C        SRL4,2  24           the length of the result
+08341018    ; 1010        BNZ     LENGTH
+022A0010    ; 1014        LD4I,2  16           0 means 16
+01260001    ; 1018  LENGTH SB4I,1  1
+21980000    ; 101C        LD1,0   10.0,1       the last character
+00580001    ; 1020        ST1,0   1            the same, in the next byte of R0
+00200104    ; 1024  CICLU1 SLC2,0  4           the digits in their places
+02260001    ; 1028  CICLU2 SB4I,2  1
+84350020    ; 102C        BLZ     *32          return, with the address in R8
+32D80000    ; 1030        ST1,0   11.0,2       store two digits
+00280000    ; 1034        LD1I,0  0
+01260001    ; 1038        SB4I,1  1
+04351028    ; 103C        BLZ     CICLU2       no more digits: store zeros
+21980000    ; 1040        LD1,0   10.0,1
+00200404    ; 1044        SRL2,0  4            remove the zone
+002800F0    ; 1048        LD1I,0  X'F0'
+01260001    ; 104C        SB4I,1  1
+04351024    ; 1050        BLZ     CICLU1       no more digits: the last is 0
+21980000    ; 1054        LD1,0   10.0,1
+00381024    ; 1058        BRU     CICLU1
+040A1808    ; 105C  LAST  LD4,4   RESULT
+
+;= R4=0012345F

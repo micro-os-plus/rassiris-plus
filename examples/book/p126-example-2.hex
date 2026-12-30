@@ -1,0 +1,25 @@
+; p. 126, example 2: LAS, the selective instructions, and the complements.
+; For the last instruction the book prints R2:0064, but the complement of
+; 8000 is 8000, and the printed flags, 0011, agree with this.
+; As the mask DB is 0, "the last instruction causes a trap" (p. 127).
+
+P=1000
+@1800
+00000064    ; 1800  A1    DATA,4,4 100
+FFF00000    ; 1804  A2    DATA,2,2 X'FFF0'; A3 DATA,2 0
+00000064    ; 1808  A4    DATA,4,4 100
+
+@1000
+020C1800    ; 1000        LAS,2   A1         | 00NN R2=00000064 01800=80000064
+020C1800    ; 1004        LAS,2   A1         | 01NN R2=80000064 01800=80000064
+00298003    ; 1008        LD2I,0  X'8003'    | NNNN R0[0:2]=8003
+01297012    ; 100C        LD2I,1  X'7012'    | NNNN R1[0:2]=7012
+00451804    ; 1010        LDS2,0  A2         | 01NN R0[0:2]=F011
+0129AFFF    ; 1014        LD2I,1  X'AFFF'    | NNNN R1[0:2]=AFFF
+00441806    ; 1018        STS2,0  A3         | NNNN 01806=A011
+001A1808    ; 101C        LDC4,0  A4         | 0101 R0=FFFFFF9C
+00191808    ; 1020        LDC2,0  A4         | 1000 R0[0:2]=0000
+02190008    ; 1024        LDC2,2  4*2        | 0011 R2[0:2]=8000
+
+;= STOP binary overflow
+;= R0=0000FF9C

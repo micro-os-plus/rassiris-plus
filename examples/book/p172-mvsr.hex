@@ -1,0 +1,16 @@
+; p. 172: the example of MVSR. The addresses are printed; the registers are
+; chosen.
+
+P=1000
+@0 00005800     ; R0 = the address of the string
+@4 00000004     ; R1 = its length
+@5800
+C1C2C3C4    ; 5800  EMI   TEXT 'ABCDEF' the source
+C5C60000    ; 5804
+@5900
+F1F2F3F4    ; 5900  REC   TEXT '123456' the destination
+F5F60000    ; 5904
+
+@1000
+00495900    ; 1000        MVSR,0  REC
+;          | NNNN 05900=C1C2C3C4 R0=00005804 R1=00005904

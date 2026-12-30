@@ -1,0 +1,21 @@
+; p. 308, example 4: checks if the answer of the operator is DA. The answer
+; is in MESOP, after its length, and is chosen. The book prints LD4I,2 2, but
+; the length must be in R1. The monitor calls are left out: the way followed
+; is shown by R7.
+
+P=1000
+@1800
+02C4C1C4    ; 1800  MESOP TEXTC 'DA' the answer; AFIRM TEXT 'DA'
+C1000000    ; 1804
+
+@1000
+002A1801    ; 1000  TESMEOP LD4I,0  MESOP+1
+012A0002    ; 1004        LD4I,1  2
+004D1803    ; 1008        CPSR,0  AFIRM      | 1NN0 R0=00001803 R1=00000002
+08351018    ; 100C        BZ      RESTART
+072A0001    ; 1010        LD4I,7  1            stop the program
+0038101C    ; 1014        BRU     FIN
+072A0002    ; 1018  RESTART LD4I,7  2          continue
+;            101C  FIN
+
+;= R7=00000002

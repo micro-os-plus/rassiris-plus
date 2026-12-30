@@ -1,0 +1,11 @@
+; p. 199 and 200: the same, with the field Q of the instruction LDC used as
+; the mask. The last instruction sets all the flags.
+
+P=1000
+@1800
+00000000    ; 1800  X     DATA 0
+
+@1000
+09431000    ; 1000        LDC,9   *          | 1NN1
+09421800    ; 1004        STC,9   X          | NNNN 01800=09
+0F431008    ; 1008        LDC,15  *          | 1111

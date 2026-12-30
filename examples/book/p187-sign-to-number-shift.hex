@@ -1,0 +1,14 @@
+; p. 187: the same, with a shift instead of the second branch.
+; Change R1 to try the other cases.
+
+P=1000
+@4 FFFFFFFB     ; R1 = -5
+
+@1000
+000A0004    ; 1000        LD4,0   4*1
+08351010    ; 1004        BZ      ET           null, with R0 = 0
+0121041F    ; 1008        SRL4,1  31           1 if negative, 0 if positive
+01AA0001    ; 100C        LD4I,0  1,1          R0 = (R1) + 1
+;            1010  ET
+
+;= R0=00000002

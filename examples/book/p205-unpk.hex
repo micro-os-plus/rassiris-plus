@@ -1,0 +1,14 @@
+; p. 205: the illustration of UNPK. The book prints F0 for the digit before
+; the last one of the result; it must be F9, since the packed number is
+; 0341799.
+
+P=1000
+@1800
+0341799C    ; 1800  ZONA1 DATA,4,4 X'0341799C' the packed number
+00000000    ; 1804  ZONA2 RES 6 the zoned number
+00000000    ; 1808
+
+@1000
+002A1804    ; 1000        LD4I,0  ZONA2
+012A0006    ; 1004        LD4I,1  6
+04671800    ; 1008        UNPK,0,4 ZONA1     | 000N 01804=F3F4F1F7F9C9

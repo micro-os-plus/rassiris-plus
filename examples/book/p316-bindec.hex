@@ -1,0 +1,34 @@
+; p. 316 and 317, example 10: the subroutine BINDEC converts a binary
+; halfword to 4 decimal digits, and replaces the zeros before the number with
+; spaces. R1 has the number, and R2 the address after the 4 characters. The
+; number is chosen, 407.
+
+P=1000
+@1800
+01970000    ; 1800  NRLIN DATA,2,2 407; DATA,2,2 0
+FFFFFFFF    ; 1804  LINIE DATA,4,4 -1
+000A0000    ; 1808  L(10) L(10)
+
+@1000
+01091800    ; 1000  MAIN  LDH2,1  NRLIN
+022A1808    ; 1004        LD4I,2  LINIE+4      the address after the result
+03391014    ; 1008        BAL,3   BINDEC
+050A1804    ; 100C        LD4,5   LINIE
+00381048    ; 1010        BRU     FIN
+0429F400    ; 1014  BINDEC LD2I,4  X'F400'     F: 4 cycles; 40: a space
+02260001    ; 1018  CICLU SB4I,2  1
+01210410    ; 101C        SRL4,1  16
+01331808    ; 1020        DVU2,1  L(10)
+01A800F0    ; 1024        LD1I,0  '0',1        the digit, with the zone F
+02D80000    ; 1028        ST1,0   0,2
+04200001    ; 102C        SLL2,4  1            the end of the 4 cycles?
+04351018    ; 1030        BLZ     CICLU
+8F430008    ; 1034  BLANC LDC,15  *R2          a zero before the number? | 0000
+8F35000C    ; 1038        BCT,15  *R3          no, return
+84580008    ; 103C        ST1,4   *R2          a space instead of it
+;          | NNNN 01804=40
+01470008    ; 1040        IC4,1   R2           the next character
+00381034    ; 1044        BRU     BLANC
+;            1048  FIN
+
+;= R5=40F4F0F7

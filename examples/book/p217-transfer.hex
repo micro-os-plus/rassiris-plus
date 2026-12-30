@@ -1,0 +1,14 @@
+; p. 217: the transfer of a zone with decimal instructions. It is correct
+; only when the zone has a packed decimal number. The number is chosen.
+
+P=1000
+@1800
+12345678    ; 1800  EMI   DATA,10 D'1234567890123456789' the source
+90123456    ; 1804
+789C0000    ; 1808  REC   RES 10 the destination
+00000000    ; 180C
+00000000    ; 1810
+
+@1000
+0A2B180A    ; 1000        LDDA,0,10 REC      | NNNN R0=0A00180A
+0A601800    ; 1004        ZAD,0,10 EMI       | 000N 0180A=1234567890123456789C

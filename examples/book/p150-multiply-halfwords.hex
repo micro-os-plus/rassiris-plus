@@ -1,0 +1,16 @@
+; p. 150, example 4: the product of two signed integers of 16 bits. MP2
+; multiplies fractions, so its result is twice the product; the shift
+; corrects it. The numbers are chosen: 123 x -45 = -5535.
+
+P=1000
+@1800
+FFD3007B    ; 1800  OP1   the multiplier, -45; OP2 the multiplicand, 123
+00000000    ; 1804  REZ   RES,4 1
+
+@1000
+00091802    ; 1000        LDH2,0  OP2
+00301800    ; 1004        MP2,0   OP1
+00210601    ; 1008        SRA4,0  1
+005A1804    ; 100C        ST4,0   REZ        | NNNN 01804=FFFFEA61
+
+;= 01804=FFFFEA61

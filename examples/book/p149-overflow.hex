@@ -1,0 +1,12 @@
+; p. 149: an addition that sets the flag D. As the mask DB is 0, the last
+; instruction causes a trap.
+
+P=1000
+@1800
+40000000    ; 1800  L(X'4000') L(X'4000')
+
+@1000
+04297000    ; 1000        LD2I,4  X'7000'    | NNNN R4[0:2]=7000
+041D1800    ; 1004        ADH2,4  L(X'4000') | 0010 R4[0:2]=B000
+
+;= STOP binary overflow

@@ -1,0 +1,9 @@
+; p. 198: the illustration of STTM. The masks are 1011, and the instruction
+; selects 1101.
+
+P=1000 DS=1 DD=1 DB=1
+@1800
+00000000    ; 1800  A     DATA 0
+
+@1000
+0D401800    ; 1000        STTM,13 A          | NNNN 01800=90

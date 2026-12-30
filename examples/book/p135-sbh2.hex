@@ -1,0 +1,13 @@
+; p. 135: the illustration of SBH2.
+; The book prints 0010100010001110, 288E, but 67AC - 3F9E is 280E: one bit
+; is wrong.
+
+P=1000
+@0 67AC0000     ; R0
+@1800
+3F9E0000    ; 1800  A     DATA,2,2 X'3F9E'
+
+@1000
+00151800    ; 1000        SBH2,0  A          | 0000 R0[0:2]=280E
+
+;= R0=280E....

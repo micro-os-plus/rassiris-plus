@@ -1,0 +1,11 @@
+; p. 145: the two illustrations of CP1.
+
+P=1000
+@0 B5000000     ; R0
+@4 9B000000     ; R1
+@1800
+B5DA0000    ; 1800  A     DATA,1 X'B5'; B DATA,1 X'DA'
+
+@1000
+00101800    ; 1000        CP1,0   A          | 1NN0
+01101801    ; 1004        CP1,1   B          | 0NN1

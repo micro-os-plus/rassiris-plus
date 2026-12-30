@@ -1,0 +1,13 @@
+; p. 160: R1 = 10 x (R0), without a multiplication.
+; The number is chosen: 1975.
+
+P=1000
+@0 000007B7     ; R0 = 1975
+
+@1000
+010A0000    ; 1000        LD4,1   0
+00210003    ; 1004        SLL4,0  3            8 x N
+01210001    ; 1008        SLL4,1  1            2 x N
+011E0000    ; 100C        AD4,1   0            10 x N
+
+;= R1=00004D26

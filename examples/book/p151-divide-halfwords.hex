@@ -1,0 +1,23 @@
+; p. 151: the quotient and the remainder of two integers of 16 bits.
+; The remainder is calculated with DVU2, so it is correct only when the
+; dividend is not negative; the book does not mention this.
+; The numbers are chosen: 1234 = 12 x 100 + 34.
+
+P=1000
+@1800
+006404D2    ; 1800  OP1   the divisor, 100; OP2 the dividend, 1234
+00000000    ; 1804  CIT   the quotient; RES the remainder
+
+@1000
+00091802    ; 1000        LDH2,0  OP2
+00210610    ; 1004        SRA4,0  16
+005A0004    ; 1008        ST4,0   4            (R1) = (R0)
+00210201    ; 100C        SLA4,0  1
+00321800    ; 1010        DV2,0   OP1
+00591804    ; 1014        STH2,0  CIT        | NNNN 01804=000C
+01331800    ; 1018        DVU2,1  OP1
+00090006    ; 101C        LDH2,0  6            the remainder
+00591806    ; 1020        STH2,0  RES        | NNNN 01806=0022
+
+;= 01804=000C
+;= 01806=0022

@@ -1,0 +1,12 @@
+; p. 114: the illustration of LDL2. The left half of the register is set to
+; 0, so the flag S is always 0.
+
+P=1000
+@0 00000000     ; R0
+@1800
+CF230000    ; 1800  A     DATA,2,2 X'CF23'
+
+@1000
+00081800    ; 1000        LDL2,0  A          | 00NN R0=0000CF23
+
+;= R0=0000CF23

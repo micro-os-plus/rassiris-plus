@@ -1,0 +1,21 @@
+; p. 166, example 2: a table of relative addresses. The address of the
+; element number INDEX is stored in the word whose address is in R10. The
+; elements are counted from 0. The places of A1, A2, and AN are chosen.
+
+P=1000
+@28 00001840    ; R10 = the address of the result
+@1800
+00200028    ; 1800  TAB2  DATA,2,2 A1-TAB2; DATA,2,2 A2-TAB2
+00300000    ; 1804        DATA,2,2 AN-TAB2
+00000001    ; 1808  INDEX the number of the element
+@1840
+00000000    ; 1840  W     the result
+
+@1000
+010A1808    ; 1000        LD4,1   INDEX
+01210001    ; 1004        SLL4,1  1            its relative address
+01881800    ; 1008        LDL2,0  TAB2,1       the element
+00271800    ; 100C        AD4I,0  TAB2         the absolute address
+205A0000    ; 1010        ST4,0   10.0       | NNNN 01840=00001828
+
+;= 01840=00001828

@@ -1,0 +1,34 @@
+; p. 318, example 11: replaces with CAR2 the characters of IDENT up to the
+; first one equal to CAR1, and counts them. The book prints an asterisk
+; outside of the apostrophes of IDENT; the length 8 is that without it. The
+; macro-instructions are left out.
+
+P=1000
+@1800
+C1F10000    ; 1800  CAR1  DATA 'A' the character searched for
+;                  CAR2 DATA C'1' the replacement
+;                  TALLY RES,2 1 the counter
+00C0F3C2    ; 1804  LINIE DATA,2 X'C0' the code of the line
+;                  IDENT TEXT '3BBA*A12' the string
+C2C15CC1    ; 1808
+F1F20000    ; 180C        RES 2
+0800FF00    ; 1810  PARAM DATA,4,4 X'0800FF00'
+
+@1000
+02181801    ; 1000  START LD1,2   CAR2         the replacement
+03181800    ; 1004        LD1,3   CAR1         the character searched for
+002A1806    ; 1008        LD4I,0  IDENT        the address of the string
+012A0008    ; 100C        LD4I,1  8            its length
+08391018    ; 1010        BAL,8   TRTR
+00381034    ; 1014        BRU     FIN
+0258102F    ; 1018  TRTR  ST1,2   CYBR+3       changes the instruction CYBR
+;          | NNNN 0102F=F1
+03581813    ; 101C        ST1,3   PARAM+3      and the parameters
+;          | NNNN 01813=C1
+004F1810    ; 1020        TRTR,0  PARAM      | 1N10 R0=00001806 R1=00000003
+02090006    ; 1024        LDH2,2  6            the number of the characters
+02591802    ; 1028        STH2,2  TALLY      | NNNN 01802=0003
+004B0000    ; 102C  CYBR  CYBR,0  0
+;          | NNNN 01806=F1F1F1 R0=00001809 R1=00000000
+08B80000    ; 1030        BRU     0,8
+;            1034  FIN

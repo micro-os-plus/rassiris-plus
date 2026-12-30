@@ -1,0 +1,11 @@
+; p. 140: the illustration of MPU2, with the operands used for MP2.
+
+P=1000
+@0 05240000     ; R0
+@1800
+03330000    ; 1800  A     DATA,2,2 X'0333'
+
+@1000
+00311800    ; 1000        MPU2,0  A          | 0NNN R0=0010722C
+
+;= R0=0010722C

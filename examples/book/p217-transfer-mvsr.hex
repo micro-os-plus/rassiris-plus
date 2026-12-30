@@ -1,0 +1,17 @@
+; p. 217: the same transfer, with MVSR. The bytes are chosen; they can have
+; any values.
+
+P=1000
+@1800
+C1C2C3C4    ; 1800  EMI   TEXT 'ABCDEFGHIJ' the source
+C5C6C7C8    ; 1804
+C9D10000    ; 1808  REC   RES 10 the destination
+00000000    ; 180C
+00000000    ; 1810
+
+@1000
+002A1800    ; 1000        LD4I,0  EMI          the address
+012A000A    ; 1004        LD4I,1  10           the length
+0049180A    ; 1008        MVSR,0  REC
+;          | NNNN 0180A=C1C2C3C4C5C6C7C8C9D1 R0=0000180A
+;          | R1=00001814

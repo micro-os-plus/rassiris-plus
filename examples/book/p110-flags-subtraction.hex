@@ -1,0 +1,11 @@
+; p. 110: the flags after the subtraction 07F2 - 40FF.
+
+P=1000
+@0 07F20000     ; R0
+@1800
+40FF0000    ; 1800  A     DATA,2,2 X'40FF'
+
+@1000
+00151800    ; 1000        SBH2,0  A          | 0101 R0[0:2]=C6F3
+
+;= R0=C6F3....

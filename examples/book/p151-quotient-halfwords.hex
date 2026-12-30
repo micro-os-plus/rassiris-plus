@@ -1,0 +1,16 @@
+; p. 151: only the quotient of two integers of 16 bits.
+; The numbers are chosen: -1234 / 100 = -12.
+
+P=1000
+@1800
+0064FB2E    ; 1800  OP1   the divisor, 100; OP2 the dividend, -1234
+00000000    ; 1804  CIT   the quotient
+
+@1000
+00091802    ; 1000        LDH2,0  OP2
+00210610    ; 1004        SRA4,0  16
+00210201    ; 1008        SLA4,0  1
+00321800    ; 100C        DV2,0   OP1
+00591804    ; 1010        STH2,0  CIT        | NNNN 01804=FFF4
+
+;= 01804=FFF4

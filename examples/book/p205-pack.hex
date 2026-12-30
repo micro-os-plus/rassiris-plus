@@ -1,0 +1,12 @@
+; p. 205: the illustration of PACK.
+
+P=1000
+@1800
+FFFFFFFF    ; 1800  ZONA1 DATA,4,4 -1 the packed number
+F3F9F0F1    ; 1804  ZONA2 DATA,5 X'F3F9F0F1C5' the zoned number
+C5000000    ; 1808
+
+@1000
+002A1804    ; 1000        LD4I,0  ZONA2
+012A0005    ; 1004        LD4I,1  5
+04661800    ; 1008        PACK,0,4 ZONA1     | 000N 01800=0039015C

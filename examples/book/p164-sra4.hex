@@ -1,0 +1,9 @@
+; p. 164: the illustration of SRA4, a numeric shift to the right.
+
+P=1000
+@14 861963CC    ; R5
+
+@1000
+05210607    ; 1000        SRA4,5  7          | 01NN R5=FF0C32C7
+
+;= R5=FF0C32C7

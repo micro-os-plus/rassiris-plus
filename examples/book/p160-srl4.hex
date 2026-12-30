@@ -1,0 +1,9 @@
+; p. 160: the illustration of SRL4, a logical shift to the right.
+
+P=1000
+@0 D8F8B147     ; R0
+
+@1000
+00210403    ; 1000        SRL4,0  3          | 00NN R0=1B1F1628
+
+;= R0=1B1F1628

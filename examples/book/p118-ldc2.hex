@@ -1,0 +1,10 @@
+; p. 118: the illustration of LDC2, the two's complement of a halfword.
+
+P=1000
+@1800
+1BC80000    ; 1800  A     DATA,2,2 X'1BC8'
+
+@1000
+00191800    ; 1000        LDC2,0  A          | 0101 R0[0:2]=E438
+
+;= R0=E438....

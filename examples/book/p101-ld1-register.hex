@@ -1,0 +1,11 @@
+; p. 101: a register as operand. The address 7 is the last byte of R1, and
+; it is loaded in the first byte of the same register.
+; The book gives no values; those below are chosen.
+
+P=1000
+@4 11223344     ; R1
+
+@1000
+01180007    ; 1000        LD1,1   7          | 00NN R1[0:1]=44
+
+;= R1=44223344

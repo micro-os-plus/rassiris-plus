@@ -1,0 +1,10 @@
+; Adds the numbers from 5 down to 1; the sum remains in R1.
+
+@1000
+012A0000    ; 1000        LD4I,1 0       R1 = 0, the sum
+022A0005    ; 1004        LD4I,2 5       R2 = 5, the number
+011E0008    ; 1008  LOOP  AD4,1  8       R1 = R1 + R2; R2 is at address 8
+02260001    ; 100C        SB4I,2 1       R2 = R2 - 1, sets the flag Z
+08341008    ; 1010        BCF,8  LOOP    repeat while Z is 0
+
+;= R1=0000000F

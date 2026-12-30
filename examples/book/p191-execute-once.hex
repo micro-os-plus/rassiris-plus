@@ -1,0 +1,19 @@
+; p. 191 and 192, example 3: a sequence that is executed only the first
+; time, because the program changes the code of an instruction, from BCT
+; (35) to BRU (38). The sequence counts here its executions; the two calls
+; and the return are not in the book.
+
+P=1010
+@1800
+00000000    ; 1800  COUNT the executions of the sequence
+
+@1000
+0035100C    ; 1000  NOP   BCT,0   A            at first, without effect
+01471800    ; 1004        IC4,1   COUNT        the sequence
+03461000    ; 1008        IC2,3   NOP          changes NOP to BRU
+09B80000    ; 100C  A     BRU     0,9          return
+09391000    ; 1010  MAIN  BAL,9   NOP
+09391000    ; 1014        BAL,9   NOP
+
+;= 01800=00000001
+;= 01000=0038

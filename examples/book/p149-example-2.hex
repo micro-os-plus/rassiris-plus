@@ -1,0 +1,24 @@
+; p. 149, example 2: subtractions. The operand of the last instruction is at
+; (A2) + (R5) = A2 + 8 = A3 + 4. For LD4I,5 the book prints R5X2 instead of
+; X2.
+
+P=1000
+@1800
+00000004    ; 1800  A1    DATA,4,4 4
+00001804    ; 1804  A2    DATA,4,4 *
+00000000    ; 1808  A3    DATA,6 X'FFFF'
+FFFF0000    ; 180C
+00000004    ; 1810  L(4)  L(4)
+
+@1000
+010A1800    ; 1000  X1    LD4,1   A1         | 00NN R1=00000004
+01161810    ; 1004        SB4,1   L(4)       | 1000 R1=00000000
+01260004    ; 1008  X2    SB4I,1  4          | 0101 R1=FFFFFFFC
+01AA0005    ; 100C        LD4I,0  5,1        | NNNN R0=00000001
+00150002    ; 1010        SBH2,0  2          | 0101 R0[0:2]=FFFF
+052A1008    ; 1014        LD4I,5  X2         | NNNN R5=00001008
+05261000    ; 1018        SB4I,5  X1         | 0000 R5=00000008
+0B2A1800    ; 101C        LD4I,11 A1         | NNNN R11=00001800
+B5950004    ; 1020        SBH2,0  *11.4,5    | 1000 R0[0:2]=0000
+
+;= R0=00000001

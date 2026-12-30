@@ -1,0 +1,10 @@
+; p. 133: the illustration of IC2, with an increment of 11.
+
+P=1000
+@1800
+96BC0000    ; 1800  A     DATA,2,2 X'96BC'
+
+@1000
+0B461800    ; 1000        IC2,11  A          | 0100 01800=96C7
+
+;= 01800=96C7

@@ -1,0 +1,17 @@
+; p. 191, example 2: the bits of R0, in the reverse order, in R1. The first
+; digit of MASCA is the decrement, the second one the mask for the flags,
+; and the rest the counter. The value of R0 is chosen.
+
+P=1000
+@0 12345678     ; R0
+@1800
+1000001F    ; 1800  MASCA DATA,4,4 X'1000001F'
+
+@1000
+020A1800    ; 1000        LD4,2   MASCA
+00210101    ; 1004  CICLU SLC4,0  1
+006B0401    ; 1008        SRL8,0  1            a bit from R0 to R1
+00210001    ; 100C        SLL4,0  1
+02361004    ; 1010        BDF,2   CICLU        32 times
+
+;= R1=1E6A2C48

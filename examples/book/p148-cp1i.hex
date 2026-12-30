@@ -1,0 +1,7 @@
+; p. 148: the illustration of CP1I.
+
+P=1000
+@0 35000000     ; R0
+
+@1000
+002400A1    ; 1000        CP1I,0  X'A1'      | 0NN1

@@ -1,0 +1,27 @@
+; p. 219: the same, with 87 and 12, so that the quotient is not multiplied.
+
+P=1000
+@1800
+F1F2F8F7    ; 1800  OP1   TEXT '12' the divisor; OP2 TEXT '87' the dividend
+00000000    ; 1804  CIT   RES 2 the quotient; RES RES 2 the remainder
+00000000    ; 1808  MAN2  RES 4 the division
+00005C00    ; 180C  MAN1  RES 2 the packed divisor; CINC DATA D'5'
+
+@1000
+002A1800    ; 1000        LD4I,0  OP1
+012A0002    ; 1004        LD4I,1  2
+0266180C    ; 1008        PACK,0,2 MAN1
+002A1802    ; 100C        LD4I,0  OP2
+04661808    ; 1010        PACK,0,4 MAN2      | 000N 01808=0000087C
+042B1808    ; 1014        LDDA,0,4 MAN2
+0265180C    ; 1018        DVD,0,2 MAN1       | 000N 01808=007C003C
+002A1806    ; 101C        LD4I,0  RES
+0267180A    ; 1020        UNPK,0,2 MAN2+2    | 000N 01806=F0C3
+022B1808    ; 1024        LDDA,0,2 MAN2
+0163180E    ; 1028        CPD,0,1 CINC       | 000N
+04341034    ; 102C        BGEZ    CONT
+005F0001    ; 1030        SHD,0   1            10 times the quotient
+002A1804    ; 1034  CONT  LD4I,0  CIT
+02671808    ; 1038        UNPK,0,2 MAN2      | 000N 01804=F0C7
+
+;= 01808=007C003C

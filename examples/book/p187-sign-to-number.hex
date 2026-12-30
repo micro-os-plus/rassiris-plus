@@ -1,0 +1,16 @@
+; p. 187: R0 = 0, 1, or 2, when (R1) is null, positive, or negative.
+; Change R1 to try the other cases.
+
+P=1000
+@4 FFFFFFFB     ; R1 = -5
+
+@1000
+002A0000    ; 1000        LD4I,0  0
+010A0004    ; 1004        LD4,1   4*1          sets the flags
+08351018    ; 1008        BZ      ET           null, with R0 = 0
+002A0001    ; 100C        LD4I,0  1            does not change the flags
+0C341018    ; 1010        BGZ     ET           positive, with R0 = 1
+002A0002    ; 1014        LD4I,0  2            negative
+;            1018  ET
+
+;= R0=00000002

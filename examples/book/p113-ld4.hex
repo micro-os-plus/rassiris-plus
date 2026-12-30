@@ -1,0 +1,11 @@
+; p. 113: the illustration of LD4.
+
+P=1000
+@0 00000000     ; R0
+@1800
+0B6F01DB    ; 1800  A     DATA,4,4 X'0B6F01DB'
+
+@1000
+000A1800    ; 1000        LD4,0   A          | 00NN R0=0B6F01DB
+
+;= R0=0B6F01DB

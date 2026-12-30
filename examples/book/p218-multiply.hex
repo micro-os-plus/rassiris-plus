@@ -1,0 +1,18 @@
+; p. 218: the product of two packed numbers with 3 digits, as a zoned number
+; with 6 digits. The numbers are chosen.
+
+P=1000
+@1800
+123C045D    ; 1800  OP1   DATA,2 D'123' the first operand
+;                  OP2 DATA,2 D'-45' the second operand
+00000000    ; 1804  FIN   RES 6 the result
+00000000    ; 1808  MAN   RES 4 the packed result
+00000000    ; 180C
+
+@1000
+042B180A    ; 1000        LDDA,0,4 MAN       | NNNN R0=0400180A
+02601802    ; 1004        ZAD,0,2 OP2        | 010N 0180A=0000045D
+02641800    ; 1008        MPD,0,2 OP1        | 010N 0180A=0005535D
+002A1804    ; 100C        LD4I,0  FIN
+012A0006    ; 1010        LD4I,1  6
+0467180A    ; 1014        UNPK,0,4 MAN       | 010N 01804=F0F0F5F5F3D5

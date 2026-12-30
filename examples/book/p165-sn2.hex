@@ -1,0 +1,11 @@
+; p. 165: the illustration of SN2, a normalisation. One shift is enough, and
+; the other 2 of the 3 are counted in the left half of R1.
+
+P=1000
+@0 D9B50000     ; R0
+
+@1000
+00200803    ; 1000        SN2,0   3          | 01N0 R0[0:2]=B36A R1[0:2]=0002
+
+;= R0=B36A....
+;= R1=0002....

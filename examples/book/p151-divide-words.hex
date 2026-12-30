@@ -1,0 +1,27 @@
+; p. 151 and 152: the quotient and the remainder of two integers of 32 bits.
+; The remainder has the sign of the dividend, which the last instructions
+; put in its place, unless it is 0.
+; The numbers are chosen: -123456789 = -123456 x 1000 + (-789).
+
+P=1000
+@1800
+000003E8    ; 1800  OP1   the divisor, 1000
+F8A432EB    ; 1804  OP2   the dividend, -123456789
+00000000    ; 1808  CIT   the quotient
+00000000    ; 180C  REST  the remainder
+
+@1000
+000A1804    ; 1000        LD4,0   OP2
+01290000    ; 1004        LD2I,1  0
+006B061F    ; 1008        SRA8,0  31
+00681800    ; 100C        DV4,0   OP1
+005A1808    ; 1010        ST4,0   CIT        | NNNN 01808=FFFE1DC0
+000A0004    ; 1014        LD4,0   4            (R0) = (R1)
+08351028    ; 1018        BZ      ST4          the remainder is 0
+000A1804    ; 101C        LD4,0   OP2
+00210101    ; 1020        SLC4,0  1            the sign in the bit 31
+006B0401    ; 1024        SRL8,0  1            the sign in the remainder
+015A180C    ; 1028  ST4   ST4,1   REST       | NNNN 0180C=FFFFFCEB
+
+;= 01808=FFFE1DC0
+;= 0180C=FFFFFCEB

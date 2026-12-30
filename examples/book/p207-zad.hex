@@ -1,0 +1,10 @@
+; p. 207: the illustration of ZAD. The LDDA is not in the book.
+
+P=1000
+@1800
+FFFFFFFF    ; 1800  ZONA2 DATA,4,4 -1 the second zone
+64395C00    ; 1804  ZONA1 DATA,3 X'64395C' the first zone
+
+@1000
+042B1800    ; 1000        LDDA,0,4 ZONA2     | NNNN R0=04001800
+03601804    ; 1004        ZAD,0,3 ZONA1      | 000N 01800=0064395C

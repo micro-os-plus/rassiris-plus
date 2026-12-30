@@ -1,0 +1,11 @@
+; p. 199: the illustration of STC. The flags are 1110, and the instruction
+; selects 0101. The first instruction, which sets the flags, is that of p.
+; 200.
+
+P=1000
+@1800
+00000000    ; 1800  A     DATA 0
+
+@1000
+0E431000    ; 1000        LDC,14  *          | 111N
+05421800    ; 1004        STC,5   A          | NNNN 01800=04

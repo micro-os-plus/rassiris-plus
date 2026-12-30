@@ -1,0 +1,23 @@
+; p. 190: the program on p. 189, with an index that grows from -20 to 0, so
+; that no comparison is needed for the end of the table.
+
+P=1000
+@1800
+0003FFF9    ; 1800  TAB   the table
+012C000C    ; 1804
+012BFED4    ; 1808
+00000001    ; 180C
+00020003    ; 1810
+FFFFFFEC    ; 1814  MIN20 DATA,4,4 -20
+
+@1000
+090A1814    ; 1000        LD4,9   MIN20        the index in the table
+09891814    ; 1004  A1    LDH2,0  TAB+10*2,9
+02470024    ; 1008  A2    IC4,2   9*4          the next element
+0434101C    ; 100C        BGEZ    FIN          the end of the table
+09911814    ; 1010        CP2,0   TAB+10*2,9
+04341008    ; 1014        BGEZ    A2           keep the old element
+00381004    ; 1018        BRU     A1           keep the new element
+;            101C  FIN
+
+;= R0=012C....

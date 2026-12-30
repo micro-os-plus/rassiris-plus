@@ -1,0 +1,20 @@
+; p. 127, example 4: a subprogram with two entries. UNU sets the bits 0, 1,
+; and 15 of the halfword ALFA, and ZERO clears them; the other bits do not
+; change. The calls and the return are not in the book.
+; ALFA is initially 4A5A here, and not 0, to show the unchanged bits.
+
+P=1018
+@1800
+4A5A0000    ; 1800  ALFA  DATA,2,2 X'4A5A'
+
+@1000
+0029FFFF    ; 1000  UNU   LD2I,0  -1         | NNNN R0[0:2]=FFFF
+0038100C    ; 1004        BRU     A
+00290000    ; 1008  ZERO  LD2I,0  0          | NNNN R0[0:2]=0000
+0129C001    ; 100C  A     LD2I,1  X'C001'    | NNNN R1[0:2]=C001
+00441800    ; 1010        STS2,0  ALFA       | NNNN 01800=CA5B
+09B80000    ; 1014        BRU     0,9          return
+09391000    ; 1018  MAIN  BAL,9   UNU
+09391008    ; 101C        BAL,9   ZERO
+
+;= 01800=0A5A

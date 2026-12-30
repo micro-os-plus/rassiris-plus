@@ -1,0 +1,160 @@
+; p. 319 to 321, example 12: the subroutine TESTNA puts an asterisk in the
+; first column of a card, unless the columns 10 to 14 have a number, and the
+; columns 16 to 20 only letters and spaces. The book prints LD41,1 for the
+; second LD4I,1. The macro-instructions are left out: the 3 cards are in the
+; memory. The last two are wrong, one for each condition.
+
+P=1000
+@1800
+40404040    ; 1800  CART1 TEXT '         1234A ION A'
+40404040    ; 1804
+40F1F2F3    ; 1808
+F4C140C9    ; 180C
+D6D540C1    ; 1810
+40404040    ; 1814  CART2 TEXT '         12B45 POPA ' a letter in the number
+40404040    ; 1818
+40F1F2C2    ; 181C
+F4F540D7    ; 1820
+D6D7C140    ; 1824
+40404040    ; 1828  CART3 TEXT '         1234J P0PA ' a digit in the name
+40404040    ; 182C
+40F1F2F3    ; 1830
+F4D140D7    ; 1834
+F0D7C140    ; 1838
+@1840
+00000000    ; 1840  CART  RES 9 the card
+00000000    ; 1844
+00000000    ; 1848  NUM   RES 5 the number
+00000000    ; 184C        RES 1 the separator; ALF RES 5 the name
+00000000    ; 1850
+00000000    ; 1854        RES 60
+00000000    ; 1858
+00000000    ; 185C
+00000000    ; 1860
+00000000    ; 1864
+00000000    ; 1868
+00000000    ; 186C
+00000000    ; 1870
+00000000    ; 1874
+00000000    ; 1878
+00000000    ; 187C
+00000000    ; 1880
+00000000    ; 1884
+00000000    ; 1888
+00000000    ; 188C
+00000000    ; 1890  NUM1  RES 5 the translated number
+00000000    ; 1894  ALF1  RES 5 the translated name
+00000000    ; 1898
+@18A0
+00000000    ; 18A0  TABTRAD DATA,64 0 00-63
+00000000    ; 18A4
+00000000    ; 18A8
+00000000    ; 18AC
+00000000    ; 18B0
+00000000    ; 18B4
+00000000    ; 18B8
+00000000    ; 18BC
+00000000    ; 18C0
+00000000    ; 18C4
+00000000    ; 18C8
+00000000    ; 18CC
+00000000    ; 18D0
+00000000    ; 18D4
+00000000    ; 18D8
+00000000    ; 18DC
+02000000    ; 18E0        DATA X'02' 64: the space; DATA,128 0 65-192
+00000000    ; 18E4
+00000000    ; 18E8
+00000000    ; 18EC
+00000000    ; 18F0
+00000000    ; 18F4
+00000000    ; 18F8
+00000000    ; 18FC
+00000000    ; 1900
+00000000    ; 1904
+00000000    ; 1908
+00000000    ; 190C
+00000000    ; 1910
+00000000    ; 1914
+00000000    ; 1918
+00000000    ; 191C
+00000000    ; 1920
+00000000    ; 1924
+00000000    ; 1928
+00000000    ; 192C
+00000000    ; 1930
+00000000    ; 1934
+00000000    ; 1938
+00000000    ; 193C
+00000000    ; 1940
+00000000    ; 1944
+00000000    ; 1948
+00000000    ; 194C
+00000000    ; 1950
+00000000    ; 1954
+00000000    ; 1958
+00000000    ; 195C
+00030303    ; 1960        DATA,4 X'03030303' 193-196: ABCD
+03030303    ; 1964        DATA,5 X'0303030303' 197-201: EFGHI
+03030000    ; 1968        DATA,7 0 202-208
+00000000    ; 196C
+00030303    ; 1970        DATA,4 X'03030303' 209-212: JKLM
+03030303    ; 1974        DATA,5 X'0303030303' 213-217: NOPQR
+03030000    ; 1978        DATA,8 0 218-225
+00000000    ; 197C
+00000303    ; 1980        DATA,4 X'03030303' 226-229: STUV
+03030303    ; 1984        DATA,4 X'03030303' 230-233: WXYZ
+03030000    ; 1988        DATA,6 0 234-239
+00000000    ; 198C
+05050505    ; 1990        DATA,5 X'0505050505' 240-244: 01234
+05050505    ; 1994        DATA,5 X'0505050505' 245-249: 56789
+05050000    ; 1998        DATA,6 0 250-255
+00000000    ; 199C
+080F0404    ; 19A0  NUMERIC1 DATA,4,4 X'080F0404' tests the digits
+080F0101    ; 19A4  NUMERIC2 DATA,4,4 X'080F0101' tests the last digit
+080F0202    ; 19A8  ALFABETI DATA,4,4 X'080F0202' tests the letters
+
+@1000
+002A1800    ; 1000  START LD4I,0  CART1
+012A0014    ; 1004        LD4I,1  20
+00491840    ; 1008        MVSR,0  CART
+08391040    ; 100C        BAL,8   TESTNA
+04181840    ; 1010        LD1,4   CART
+002A1814    ; 1014        LD4I,0  CART2
+012A0014    ; 1018        LD4I,1  20
+00491840    ; 101C        MVSR,0  CART
+08391040    ; 1020        BAL,8   TESTNA
+05181840    ; 1024        LD1,5   CART
+002A1828    ; 1028        LD4I,0  CART3
+012A0014    ; 102C        LD4I,1  20
+00491840    ; 1030        MVSR,0  CART
+08391040    ; 1034        BAL,8   TESTNA
+06181840    ; 1038        LD1,6   CART
+00381094    ; 103C        BRU     FIN
+002A1849    ; 1040  TESTNA LD4I,0  NUM         copy the number
+012A0005    ; 1044        LD4I,1  5
+00491890    ; 1048        MVSR,0  NUM1
+002A1890    ; 104C        LD4I,0  NUM1         translate the digits
+012A0004    ; 1050        LD4I,1  4
+022A18A0    ; 1054        LD4I,2  TABTRAD      the table
+024F19A0    ; 1058        TRTR,2  NUMERIC1
+;          | 1N00 01890=05050505 R0=00001894 R1=00000000
+08341088    ; 105C        BCF,8   EROARE
+012A0001    ; 1060        LD4I,1  1            translate the last digit
+024F19A4    ; 1064        TRTR,2  NUMERIC2
+08341088    ; 1068        BCF,8   EROARE
+002A184F    ; 106C        LD4I,0  ALF          copy the name
+012A0005    ; 1070        LD4I,1  5
+00491895    ; 1074        MVSR,0  ALF1
+002A1895    ; 1078        LD4I,0  ALF1         translate the name
+012A0005    ; 107C        LD4I,1  5
+024F19A8    ; 1080        TRTR,2  ALFABETI
+88350020    ; 1084        BCT,8   *32          return, the card is correct
+0028005C    ; 1088  EROARE LD1I,0  C'*'        mark the card
+00581840    ; 108C        ST1,0   CART
+08B80000    ; 1090        BRU     0,8
+;            1094  FIN
+
+;= R4=40000000
+;= R5=5C000000
+;= R6=5C000000

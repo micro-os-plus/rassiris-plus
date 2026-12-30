@@ -1,0 +1,18 @@
+; p. 167: the observation on the program on p. 166. LD4I,0 TAB2,0 can
+; replace AD4I,0 TAB2, and each of the last two instructions can replace
+; ST4,0 10.0.
+
+P=1000
+@0 00000028     ; R0 = the relative address, from LDL2,0 TAB2,1
+@28 00001840    ; R10 = the address of the result
+@1800
+00280000    ; 1800  TAB2  the table
+@1840
+00000000    ; 1840  W     the result
+
+@1000
+00AA1800    ; 1000        LD4I,0  TAB2,0     | NNNN R0=00001828
+0ADA0000    ; 1004        ST4,0   0,10       | NNNN 01840=00001828
+805A0028    ; 1008        ST4,0   *4*10      | NNNN 01840=00001828
+
+;= 01840=00001828

@@ -1,0 +1,11 @@
+; p. 138: the illustration of MP2, the product of two fractions.
+
+P=1000
+@0 05240000     ; R0
+@1800
+03330000    ; 1800  A     DATA,2,2 X'0333'
+
+@1000
+00301800    ; 1000        MP2,0   A          | 000N R0=0020E458
+
+;= R0=0020E458

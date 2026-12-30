@@ -1,0 +1,11 @@
+; p. 213: the illustration of DVD: -75080 / 132 = -568, and the remainder is
+; -104. The LDDA is not in the book.
+
+P=1000
+@1800
+00007508    ; 1800  ZONA2 DATA,5 X'75080D' the dividend
+0D132C00    ; 1804  ZONA1 DATA,2 X'132C' the divisor
+
+@1000
+052B1800    ; 1000        LDDA,0,5 ZONA2     | NNNN R0=05001800
+02651805    ; 1004        DVD,0,2 ZONA1      | 010N 01800=00568D104D

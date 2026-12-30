@@ -1,0 +1,12 @@
+; p. 146: the illustration of CP2.
+; The book prints the flags 0001. The difference, 13557 + 29929 = 43486,
+; does not fit in a halfword, and p. 145 says that D is then set, without a
+; trap; so the flags are 0011.
+
+P=1000
+@0 34F50000     ; R0
+@1800
+8B170000    ; 1800  A     DATA,2,2 X'8B17'
+
+@1000
+00111800    ; 1000        CP2,0   A          | 0011

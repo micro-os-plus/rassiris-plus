@@ -1,0 +1,12 @@
+; p. 112: the illustration of LD1. In the book the drawings of the register
+; before and after the instruction are exchanged.
+
+P=1000
+@0 00000000     ; R0
+@1800
+B6000000    ; 1800  A     DATA,1 X'B6'
+
+@1000
+00181800    ; 1000        LD1,0   A          | 01NN R0[0:1]=B6
+
+;= R0=B6......

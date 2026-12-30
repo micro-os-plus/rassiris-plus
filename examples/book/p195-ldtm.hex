@@ -1,0 +1,11 @@
+; p. 195 and 196: the illustration of LDTM. The masks 0000 become 0010: the
+; instruction selects DD and DB. The STTM is not in the book; it stores the
+; masks, to show them.
+
+P=1000
+@1800
+60000000    ; 1800  A     DATA X'60'; B DATA 0
+
+@1000
+03411800    ; 1000        LDTM,3  A          | NNNN
+0F401801    ; 1004        STTM,15 B          | NNNN 01801=20

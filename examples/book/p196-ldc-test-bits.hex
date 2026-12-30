@@ -1,0 +1,20 @@
+; p. 196, example 1: tests the bits 5 and 7 of the byte X. Its value is
+; chosen, with the bit 5 equal to 0, and the bit 7 equal to 1. The values
+; loaded in R0, which show the way followed, are not in the book.
+
+P=1000
+@1800
+01000000    ; 1800  X     DATA 1
+
+@1000
+05431800    ; 1000        LDC,5   X          | N0N1
+04351014    ; 1004        BCT,4   E4         | NNNN
+0135101C    ; 1008        BCT,1   E1         | NNNN
+002A0000    ; 100C        LD4I,0  0            both are 0
+00381020    ; 1010        BRU     FIN
+002A0004    ; 1014  E4    LD4I,0  4            the bit 5 is 1
+00381020    ; 1018        BRU     FIN
+002A0001    ; 101C  E1    LD4I,0  1            the bit 7 is 1
+;            1020  FIN
+
+;= R0=00000001

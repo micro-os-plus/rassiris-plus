@@ -1,0 +1,11 @@
+; p. 119: the illustration of LDC4, the two's complement of a word.
+; The flags are from fig. 3.13, for a result greater than 0.
+
+P=1000
+@1800
+CD6D0230    ; 1800  A     DATA,4,4 X'CD6D0230'
+
+@1000
+001A1800    ; 1000        LDC4,0  A          | 0001 R0=3292FDD0
+
+;= R0=3292FDD0

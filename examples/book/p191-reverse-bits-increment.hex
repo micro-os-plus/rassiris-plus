@@ -1,0 +1,14 @@
+; p. 191: the same, without a branch with decrement.
+
+P=1000
+@0 12345678     ; R0
+
+@1000
+0229FFE0    ; 1000        LD2I,2  -32          the counter
+00210101    ; 1004  CICLU SLC4,0  1
+006B0401    ; 1008        SRL8,0  1            a bit from R0 to R1
+00210001    ; 100C        SLL4,0  1
+01460008    ; 1010        IC2,1   4*2
+08341004    ; 1014        BNZ     CICLU        32 times
+
+;= R1=1E6A2C48

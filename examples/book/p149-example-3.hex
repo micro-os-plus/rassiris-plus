@@ -1,0 +1,28 @@
+; p. 149 and 150, example 3: comparisons.
+; For the last instruction the book prints 0101. It compares 0001 with FFFF,
+; which gives 0001; `CP2,3 14` would give 0101, and would use R3, which is
+; loaded just before. Both are shown.
+
+P=1000
+@1800
+0001FFFF    ; 1800  A1    DATA,4,8 X'0001FFFF'
+FFFFFFFF    ; 1804  A2    DATA,4,4 -1
+00000001    ; 1808  A3    DATA,4,4 1
+04F0700F    ; 180C  A4    DATA,4,4 X'04F0700F'
+
+@1000
+000B1800    ; 1000        LD8,0   A1         | 00NN R0=0001FFFFFFFFFFFF
+00121808    ; 1004        CP4,0   A3         | 0000
+00121804    ; 1008        CP4,0   A2         | 0001
+0011180A    ; 100C        CP2,0   A3+2       | 1000
+00111808    ; 1010        CP2,0   A3         | 0000
+00111804    ; 1014        CP2,0   A2         | 0001
+00101808    ; 1018        CP1,0   A3         | 1NN0
+00101804    ; 101C        CP1,0   A2         | 0NN1
+01100001    ; 1020        CP1,1   1          | 0NN0
+012400FF    ; 1024        CP1I,1  X'FF'      | 1NN0
+01240064    ; 1028        CP1I,1  100        | 0NN0
+030A180C    ; 102C        LD4,3   A4         | 00NN R3=04F0700F
+00110002    ; 1030        CP2,0   2          | 0001
+; not in the book:
+0311000E    ; 1034        CP2,3   14         | 0101
